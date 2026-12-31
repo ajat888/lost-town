@@ -110,6 +110,29 @@ function buildMarker(loc) {
   return g;
 }
 
+// Kontrol sentuh: joystick kiri bawah + tombol interaksi kanan bawah (muncul saat dekat marker).
+function buildControls(app) {
+  const wrap = document.createElement('div');
+  wrap.className = 'controls';
+
+  const stick = document.createElement('div');
+  stick.className = 'stick';
+  stick.setAttribute('aria-label', 'Joystick gerak');
+  const knob = document.createElement('div');
+  knob.className = 'stick__knob';
+  stick.appendChild(knob);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'ctrl-btn';
+  btn.hidden = true;
+  btn.textContent = 'Interaksi';
+
+  wrap.append(stick, btn);
+  app.appendChild(wrap);
+  return { wrap, stick, knob, btn };
+}
+
 export function createPlayer({ scene, camera, app }) {
   const mesh = buildAvatar();
   mesh.position.set(0, 0, 0);
@@ -118,13 +141,14 @@ export function createPlayer({ scene, camera, app }) {
   const state = {
     pos: mesh.position,
     locked: false,
-    joystick: { active: false, dx: 0, dy: 0 },
+    joystick: { active: false, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 },
     interactPressed: false,
     walkPhase: 0,
     moving: false,
   };
 
   const markers = [];
+  const tmpVec = new THREE.Vector3();
   function addMarker(loc) {
     const g = buildMarker(loc);
     scene.add(g);
@@ -148,56 +172,61 @@ export function createPlayer({ scene, camera, app }) {
     }
     return best;
   }
-  const tmpVec = new THREE.Vector3();
 
-  // === Kontrol sentuh + keyboard ===
-  function initTouch() {
-    app.addEventListener('touchstart', (e) => {
-      for (const t of e.changedTouches) {
-        if (t.clientX < window.innerWidth / 2) {
-          state.joystick.active = true;
-          state.joystick.id = t.identifier;
-          state.joystick.ox = t.clientX;
-          state.joystick.oy = t.clientY;
-          state.joystick.dx = 0;
-          state.joystick.dy = 0;
-        } else {
-          state.interactPressed = true;
-        }
-      }
-    }, { passive: true });
+  // === Kontrol sentuh (pointer) + keyboard ===
+  const ui = buildControls(app);
+  const STICK_R = 36;
 
-    app.addEventListener('touchmove', (e) => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === state.joystick.id) {
-          const dx = t.clientX - state.joystick.ox;
-          const dy = t.clientY - state.joystick.oy;
-          const len = Math.hypot(dx, dy);
-          const cap = Math.min(1, len / 50);
-          state.joystick.dx = len > 0 ? (dx / len) * cap : 0;
-          state.joystick.dy = len > 0 ? (dy / len) * cap : 0;
-        }
-      }
-    }, { passive: true });
-
-    app.addEventListener('touchend', (e) => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === state.joystick.id) {
-          state.joystick.active = false;
-          state.joystick.dx = 0;
-          state.joystick.dy = 0;
-        }
-      }
-    }, { passive: true });
-
-    const keys = {};
-    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-    state.keys = keys;
+  function moveStick(cx, cy) {
+    const dx = cx - state.joystick.ox;
+    const dy = cy - state.joystick.oy;
+    const len = Math.hypot(dx, dy);
+    const k = len > STICK_R ? STICK_R / len : 1;
+    ui.knob.style.transform = `translate(${(dx * k).toFixed(1)}px, ${(dy * k).toFixed(1)}px)`;
+    state.joystick.dx = len > 0 ? dx / Math.max(len, STICK_R) : 0;
+    state.joystick.dy = len > 0 ? dy / Math.max(len, STICK_R) : 0;
   }
-  initTouch();
+
+  function endStick(e) {
+    if (e.pointerId !== state.joystick.id) return;
+    state.joystick.active = false;
+    state.joystick.id = -1;
+    state.joystick.dx = 0;
+    state.joystick.dy = 0;
+    ui.knob.style.transform = '';
+  }
+
+  ui.stick.addEventListener('pointerdown', (e) => {
+    if (state.locked) return;
+    e.preventDefault();
+    ui.stick.setPointerCapture(e.pointerId);
+    const r = ui.stick.getBoundingClientRect();
+    state.joystick.active = true;
+    state.joystick.id = e.pointerId;
+    state.joystick.ox = r.left + r.width / 2;
+    state.joystick.oy = r.top + r.height / 2;
+    moveStick(e.clientX, e.clientY);
+  });
+  ui.stick.addEventListener('pointermove', (e) => {
+    if (state.joystick.active && e.pointerId === state.joystick.id) moveStick(e.clientX, e.clientY);
+  });
+  ui.stick.addEventListener('pointerup', endStick);
+  ui.stick.addEventListener('pointercancel', endStick);
+
+  ui.btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!state.locked) state.interactPressed = true;
+  });
+
+  const keys = {};
+  window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  state.keys = keys;
 
   const parts = mesh.userData.parts;
+  const camTarget = new THREE.Vector3(0, 3.5, 7);
+  const lookNow = new THREE.Vector3(0, 1.1, 0);
+  const lookTarget = new THREE.Vector3();
 
   function update(dt) {
     // Animasi idle marker tetap jalan walau player terkunci.
@@ -222,7 +251,7 @@ export function createPlayer({ scene, camera, app }) {
       if (state.keys['Space']) state.interactPressed = true;
     }
     if (state.joystick.active) {
-      mx += -state.joystick.dx;
+      mx += state.joystick.dx;
       mz += state.joystick.dy;
     }
 
@@ -230,8 +259,9 @@ export function createPlayer({ scene, camera, app }) {
     state.moving = mag > 0.05;
     if (state.moving) {
       const speed = 5;
-      state.pos.x += (mx / Math.max(1, mag)) * speed * dt;
-      state.pos.z += (mz / Math.max(1, mag)) * speed * dt;
+      const step = (speed * dt) / Math.max(1, mag);
+      state.pos.x += mx * step;
+      state.pos.z += mz * step;
       // Hadap arah gerak
       mesh.rotation.y = Math.atan2(mx, mz);
       state.walkPhase += dt * 10 * Math.min(1, mag);
@@ -239,7 +269,7 @@ export function createPlayer({ scene, camera, app }) {
       state.walkPhase *= Math.max(0, 1 - dt * 8);
     }
 
-    // Batasi di area kota
+    // Batasi di area kota (ground 90x90, kota ±15)
     state.pos.x = THREE.MathUtils.clamp(state.pos.x, -15, 15);
     state.pos.z = THREE.MathUtils.clamp(state.pos.z, -15, 15);
 
@@ -252,9 +282,13 @@ export function createPlayer({ scene, camera, app }) {
     parts.armL.rotation.x = -swing * 0.7;
     parts.armR.rotation.x = swing * 0.7;
 
-    // Kamera eye-level mengikuti dari depan-belakang
-    camera.position.set(state.pos.x, 3.5, state.pos.z + 7);
-    camera.lookAt(state.pos.x, 1.1, state.pos.z);
+    // Kamera eye-level follow halus
+    camTarget.set(state.pos.x, 3.5, state.pos.z + 7);
+    lookTarget.set(state.pos.x, 1.1, state.pos.z);
+    const k = 1 - Math.exp(-dt * 6);
+    camera.position.lerp(camTarget, k);
+    lookNow.lerp(lookTarget, k);
+    camera.lookAt(lookNow);
   }
 
   function consumeInteract() {
@@ -263,8 +297,21 @@ export function createPlayer({ scene, camera, app }) {
     return p;
   }
 
+  // Tampilkan tombol interaksi hanya saat pemain dekat marker.
+  function setNear(near) {
+    ui.btn.hidden = state.locked || !near;
+    if (!near) state.interactPressed = false;
+    else if (near.data && near.data.name) ui.btn.setAttribute('aria-label', `Interaksi ${near.data.name}`);
+  }
+
   function setLocked(locked) {
     state.locked = locked;
+    state.interactPressed = false;
+    state.joystick.active = false;
+    state.joystick.dx = 0;
+    state.joystick.dy = 0;
+    ui.knob.style.transform = '';
+    ui.wrap.hidden = locked;
   }
 
   return {
@@ -273,6 +320,7 @@ export function createPlayer({ scene, camera, app }) {
     nearestMarker,
     update,
     consumeInteract,
+    setNear,
     setLocked,
   };
 }

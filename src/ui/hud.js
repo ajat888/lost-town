@@ -1,9 +1,8 @@
+import { XP_PER_LEVEL } from '../game/progress.js';
+
 // Ikon SVG garis tebal (bukan emoji)
 const ICON_FLAME = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.5-2.5 1.5-3.5C9 9.5 10 10 10.5 11 11 7.5 10 5 12 3Z"/><path d="M12 21c-2.5 0-4-1.6-4-3.5 0-1.6 1-2.5 2-3.5.6 1.3 1.3 1.7 2 2 .7-.3 1.4-.7 2-2 1 1 2 1.9 2 3.5 0 1.9-1.5 3.5-4 3.5Z"/></svg>`;
 const ICON_STAR = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>`;
-
-// XP per level untuk bar tipis (konstan, tak perlu di progress)
-const XP_PER_LEVEL = 100;
 
 function createHud({ app, progress }) {
   const hud = document.createElement('div');

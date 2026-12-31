@@ -116,17 +116,19 @@ Field wajib: en, id, example. Opsional: audio, image.
 
 ## 7. Status Saat Ini
 - [x] index.html — #app, #scene, #grain, module main.js, fonts
-- [x] src/main.js — bootstrap, loop, dispatch minigame (+ error handling import dinamis)
+- [x] src/main.js — bootstrap, loop, prompt+tombol interaksi per marker, dispatch minigame (`run(ctx, loc)`), error handling import dinamis + promptBlock
 - [x] src/game/scene.js — render PCFSoft + pixelRatio 2, cahaya dusk (dir shadow/ambient/hemi), FogExp2, langit gradien CSS, ground CanvasTexture prosedural + jalan setapak, 6 rumah prisma, 6 pohon, batu, 2 lampu
-- [x] src/game/player.js — avatar low-poly (badan/kepala/kaki/lengan) + bob jalan, kamera eye-level (0,3.5,7) FOV 45, marker pedestal+pilar+bendera animasi idle, kontrol sentuh/keyboard
+- [x] src/game/player.js — avatar low-poly + bob jalan, joystick virtual kiri bawah (pointer events) + tombol interaksi kanan bawah (setNear), kamera eye-level follow halus, batas gerak ±15, marker pedestal+pilar+bendera animasi idle, keyboard WASD
 - [x] src/game/locations.js — 4 lokasi + posisi + warna marker
-- [x] src/game/progress.js — load/save localStorage
-- [x] src/ui/hud.js — chip judul + XP bar tipis (kiri), level+streak ikon SVG (kanan), prompt pill bawah
-- [x] src/ui/theme.css — token warna, font, gradien senja #app, komponen HUD/dialog/kartu
-- [x] src/game/minigames/*.js — stub run(ctx, loc) valid (isi menyusul)
-- [ ] src/game/spaced-rep.js — logika jadwal review
-- [ ] src/ui/dialog.js — dialog NPC
-- [ ] src/data/vocab/market.json — isi kosakata
+- [x] src/game/progress.js — load/save localStorage, addXp (level tiap 100 XP), touchStreak harian, markVisited, setFlag
+- [x] src/game/spaced-rep.js — addToQueue(word, benar) + getDueWords(now), jadwal 1/3/7 hari, reset ke besok bila salah
+- [x] src/ui/hud.js — chip judul + XP bar tipis (kiri), level+streak ikon SVG (kanan), prompt pill bawah, updateProgress real-time
+- [x] src/ui/dialog.js — dialog NPC: sapaan → daftar kata baru (en/id/contoh, ikon SVG) → tombol CTA
+- [x] src/ui/theme.css — token warna, font, gradien senja #app, HUD/dialog/kartu/joystick/tombol interaksi/grid match
+- [x] src/data/vocab/market.json — 20 kosakata food & shopping (en, id, example)
+- [x] src/game/minigames/match.js — 6–8 kata acak, 2 kolom, state correct/wrong + koreksi, skor→XP, reviewQueue, simpan progress
+- [x] src/game/minigames/pasar.js — dialog NPC → match (vertical slice Pasar)
+- [x] src/game/minigames/*.js (lain) — stub run(ctx, loc) valid (isi menyusul)
 
 ### 7.1 Elemen HTML wajib di index.html
 main.js dan theme.css mengandalkan ketiga elemen ini:
@@ -140,17 +142,24 @@ main.js dan theme.css mengandalkan ketiga elemen ini:
 - createScene(canvas, app) → { scene, camera, renderer, clock, start }
 - createPlayer({ scene, camera, app }) →
   { update(dt), addMarker(loc), nearestMarker(markers, r),
-    consumeInteract(), setLocked(bool) }
+    consumeInteract(), setNear(near|null), setLocked(bool) }
 - addMarker(loc) mengembalikan { data: loc, mesh } — data.name
   dipakai HUD untuk prompt.
-- createHud({ app, progress }) → { setPrompt(str|null) }
-  (setPrompt(null) = sembunyikan prompt)
+- createHud({ app, progress }) → { setPrompt(str|null), hidePrompt(), updateProgress() }
+  (setPrompt(null) = sembunyikan prompt; updateProgress() render ulang XP/level/streak)
 - loadProgress() → progressObj
 - saveProgress(progress) → void
+- addXp(progress, points) → level baru (level = floor(xp / 100) + 1)
+- touchStreak(progress, now?) → streak harian
+- addToQueue(progress, word, correct?, now?) → { word, box, dueAt }
+  (modul murni; pemanggil yang saveProgress)
+- getDueWords(progress, now?) → string[]
 - LOCATIONS (array) — tiap item:
   { id, name, minigame, position: { x, z }, color? (token theme.css), story? }
 - Tiap minigame: export function run(ctx, loc) dengan
-  ctx = { scene, camera, player, hud, progress }.
+  ctx = { scene, camera, player, hud, progress }; resolve() saat ditutup.
+- createDialog({ app, name, text, words?, button?, onClose })
+  → { el, close }; words = [{ en, id, example? }] (opsional, tampil sebagai daftar).
 
 ## 8. Next Steps (urutan)
 1. vite.config.js + index.html + package.json (deps: three, vite)

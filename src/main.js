@@ -42,13 +42,20 @@ function boot() {
     const dt = clock.getDelta();
     player.update(dt);
 
-    if (!busy) {
+    if (!busy && performance.now() >= promptBlock) {
       const near = player.nearestMarker(markers, 2.5);
-      hud.setPrompt(near ? `[${near.data.name}] — tekan` : null);
+      hud.setPrompt(near ? `[${near.data.name}] — tekan Interaksi` : null);
+      player.setNear(near);
       if (near && player.consumeInteract()) {
         busy = true;
+        hud.hidePrompt();
+        player.setNear(null);
         enterLocation(near.data, { scene, camera, player, hud, progress })
-          .finally(() => { busy = false; });
+          .finally(() => {
+            busy = false;
+            hud.hidePrompt();
+            player.setNear(null);
+          });
       }
     }
 
@@ -59,6 +66,9 @@ function boot() {
   tick();
 }
 
+// Saat error minigame, prompt error jangan ditimpa loop selama 2,5 detik.
+let promptBlock = 0;
+
 async function enterLocation(loc, ctx) {
   // Dinamis impor minigame sesuai lokasi — biar bundle awal kecil
   ctx.hud.hidePrompt();
@@ -68,8 +78,9 @@ async function enterLocation(loc, ctx) {
     if (typeof mod.run !== 'function') throw new Error('modul tanpa run()');
     await mod.run(ctx, loc);
   } catch {
+    promptBlock = performance.now() + 2500;
     ctx.hud.setPrompt(`[${loc.name}] — mini-game gagal dimuat`);
-    setTimeout(() => ctx.hud.setPrompt(null), 2500);
+    setTimeout(() => ctx.hud.hidePrompt(), 2500);
   } finally {
     ctx.player.setLocked(false);
   }
