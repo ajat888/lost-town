@@ -108,20 +108,23 @@ function addRock(scene, x, z, s) {
 
 export function addLamp(scene, x, z, withLight = true) {
   const g = new THREE.Group();
+  const body = new THREE.Group();
   const iron = std('iron', { color: '#2B2F36', roughness: 0.5, metalness: 0.6 });
   const pole = mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.4, 8), iron);
   pole.position.y = 1.7;
-  g.add(pole);
+  body.add(pole);
   const arm = mesh(new THREE.BoxGeometry(0.7, 0.09, 0.09), iron);
   arm.position.set(0.3, 3.35, 0);
-  g.add(arm);
+  body.add(arm);
   const head = mesh(
     new THREE.SphereGeometry(0.2, 12, 10),
     std('lamp-glow', { color: '#FFE08A', emissive: '#F5C451', emissiveIntensity: 1.4 }),
     false
   );
   head.position.set(0.62, 3.2, 0);
-  g.add(head);
+  body.add(head);
+  g.add(body);
+  (scene.userData.occluders ||= []).push({ obj: body, x, z, r: 0.5 });
   if (withLight) {
     const light = new THREE.PointLight('#F5C451', 6, 9, 2);
     light.position.set(0.62, 3.1, 0);

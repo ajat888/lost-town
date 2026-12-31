@@ -111,7 +111,16 @@ export function createPlayer({ scene, camera, app }) {
     const t = performance.now() / 1000;
     animateMarkers(t);
 
-    const [ix, iz] = readInput();
+    const [jx, jz] = readInput();
+    // Input relatif kamera: atas layar = arah pandang, kanan layar = kanan kamera.
+    // Tanpa ini, geser kanan menggerakkan avatar ke kiri layar (kamera menghadap +Z).
+    const fx = lookNow.x - camera.position.x;
+    const fz = lookNow.z - camera.position.z;
+    const fl = Math.hypot(fx, fz) || 1;
+    const ux = fx / fl;
+    const uz = fz / fl;
+    const ix = -uz * jx - ux * jz;
+    const iz = ux * jx - uz * jz;
     const mag = Math.hypot(ix, iz);
     const moving = mag > 0.05;
     const s = moving ? Math.min(1, mag) : 0;

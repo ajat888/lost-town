@@ -42,7 +42,7 @@ export function buildAvatar() {
     hair: std('av-hair', { color: '#2B1D16', roughness: 0.8 }),
     jacket: std('av-jacket', { color: '#A65D45', roughness: 0.7 }),
     shirt: std('av-shirt', { color: '#F4EDE0', roughness: 0.8 }),
-    pants: std('av-pants', { color: '#1F2A3A', roughness: 0.85 }),
+    pants: std('av-pants', { color: '#3A4A6B', roughness: 0.85 }),
     shoe: std('av-shoe', { color: '#14110F', roughness: 0.5 }),
     belt: std('av-belt', { color: '#C98F1E', roughness: 0.4, metalness: 0.6 }),
     accent: std('av-accent', { color: '#38BDF8', roughness: 0.3, emissive: '#38BDF8', emissiveIntensity: 0.25 }),
@@ -55,7 +55,7 @@ export function buildAvatar() {
   const body = new THREE.Group();
   root.add(body);
 
-  const torso = mesh(new THREE.CapsuleGeometry(0.22, 0.32, 6, 12), M.jacket);
+  const torso = mesh(new THREE.CapsuleGeometry(0.22, 0.32, 10, 20), M.jacket);
   torso.position.y = 1.12;
   torso.scale.set(1.05, 1, 0.85);
   const shirt = mesh(new THREE.BoxGeometry(0.2, 0.3, 0.04), M.shirt);
@@ -73,9 +73,9 @@ export function buildAvatar() {
 
   const head = new THREE.Group();
   head.position.y = 1.66;
-  const face = mesh(new THREE.SphereGeometry(0.19, 16, 12), M.skin);
+  const face = mesh(new THREE.SphereGeometry(0.21, 20, 16), M.skin);
   face.scale.set(0.95, 1.05, 1);
-  const hair = mesh(new THREE.SphereGeometry(0.2, 14, 10), M.hair);
+  const hair = mesh(new THREE.SphereGeometry(0.22, 18, 14), M.hair);
   hair.scale.set(1.02, 0.6, 1.06);
   hair.position.y = 0.1;
   const eyeL = mesh(new THREE.BoxGeometry(0.04, 0.045, 0.02), M.ink);

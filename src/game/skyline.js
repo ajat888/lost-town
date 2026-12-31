@@ -41,14 +41,14 @@ function drawSilhouette() {
   cv.width = W;
   cv.height = H;
   const g = cv.getContext('2d');
-  g.fillStyle = '#3A3550';
+  g.fillStyle = '#231F36';
   for (let i = 0, x = 0; x < W; i++) {
     const w = 48 + ((i * 53) % 52);
     const h = 60 + ((i * 97) % 110);
     g.fillRect(x, H - h, w, h);
     x += w + 4 + ((i * 17) % 10);
   }
-  g.fillStyle = '#26423A';
+  g.fillStyle = '#17302A';
   for (let i = 0, x = 20; x < W; i++) {
     const r = 26 + ((i * 29) % 22);
     g.beginPath();
@@ -68,6 +68,7 @@ export function addBackdrop(scene) {
     transparent: true,
     side: THREE.DoubleSide,
     depthWrite: false,
+    fog: false,
   });
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, 26, 72, 1, true), mat);
   ring.position.y = 13;
