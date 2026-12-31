@@ -122,6 +122,19 @@ html, body {
   font-size: var(--fs-sm);
   box-shadow: var(--shadow);
 }
+.hud-stack { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+.hud-title { font-family: var(--f-display); font-weight: 700; letter-spacing: .04em; }
+.hud-progress { width: 120px; height: 22px; padding: 2px; overflow: hidden; }
+.hud-progress__bar { height: 100%; width: 0%; background: var(--c-dusk); transition: width .3s; }
+.hud-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 10;
+}
+.hud-prompt[hidden] { display: none; }
 
 /* ===== DIALOG ===== */
 .dialog {

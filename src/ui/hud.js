@@ -1,45 +1,64 @@
-import './theme.css';
+import { LOCATIONS } from '../game/locations.js';
 
 function createHud({ app, progress }) {
   const hud = document.createElement('div');
   hud.className = 'hud';
+
+  const left = document.createElement('div');
+  left.className = 'hud-stack';
+
+  const title = document.createElement('div');
+  title.className = 'hud-chip hud-title';
+  title.textContent = 'LOST TOWN';
+  left.appendChild(title);
+
+  const xp = document.createElement('div');
+  xp.className = 'hud-chip hud-xp';
+  left.appendChild(xp);
+
+  const right = document.createElement('div');
+  right.className = 'hud-chip hud-progress';
+  const bar = document.createElement('div');
+  bar.className = 'hud-progress__bar';
+  right.appendChild(bar);
+
+  hud.appendChild(left);
+  hud.appendChild(right);
+
+  const prompt = document.createElement('div');
+  prompt.className = 'hud-chip hud-prompt';
+  prompt.hidden = true;
+
   app.appendChild(hud);
+  app.appendChild(prompt);
+
+  function render() {
+    xp.textContent = `XP ${progress.xp ?? 0}`;
+    const total = LOCATIONS.length || 1;
+    const pct = Math.round(((progress.visited || []).length / total) * 100);
+    bar.style.width = `${Math.min(100, pct)}%`;
+  }
+  render();
 
   function setPrompt(text) {
-    const old = hud.querySelector('.hud-prompt');
-    if (old) old.remove();
-    if (!text) return;
-    const el = document.createElement('div');
-    el.className = 'hud-chip hud-prompt';
-    el.textContent = text;
-    hud.appendChild(el);
+    if (!text) {
+      prompt.hidden = true;
+      prompt.textContent = '';
+      return;
+    }
+    prompt.hidden = false;
+    prompt.textContent = text;
   }
 
   function hidePrompt() {
-    const old = hud.querySelector('.hud-prompt');
-    if (old) old.remove();
+    setPrompt(null);
   }
 
-  // Progress bar sederhana di pojok kanan
-  const pb = document.createElement('div');
-  pb.style.cssText = `position:absolute;right:var(--sp-4);bottom:var(--sp-4);background:#fff;height:20px;width:160px;border-radius:var(--r);border:var(--bw) solid var(--c-ink);box-shadow:var(--shadow);overflow:hidden;padding:var(--sp-1) 0;`;
-  pb.innerHTML = `<div style="height:100%;width:0%;background:#A65D45;transition:width .3s;"></div>`;
-  hud.appendChild(pb);
-
-  function updateProgress(progress) {
-    const bar = pb.querySelector('div');
-    if (!bar) return;
-    const visitedCount = progress.visited.length;
-    const totalLOC = /* total LOC count known here or just compute */ 4;
-    const pct = totalLOC ? Math.round((visitedCount / totalLOC) * 100) : 0;
-    bar.style.width = `${pct}%`;
+  function updateProgress() {
+    render();
   }
 
-  return {
-    setPrompt,
-    hidePrompt,
-    updateProgress,
-  };
+  return { setPrompt, hidePrompt, updateProgress };
 }
 
 export { createHud };

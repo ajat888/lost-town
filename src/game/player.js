@@ -21,6 +21,13 @@ export function createPlayer({ scene, camera, app }) {
   // === Marker (penanda lokasi) ===
   function addMarker(loc) {
     const g = new THREE.Group();
+    // Pedestal batu sebagai penanda lokasi
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.8, 0.95, 0.35, 6),
+      new THREE.MeshLambertMaterial({ color: '#7A6E5D', flatShading: true })
+    );
+    base.position.y = 0.175;
+    g.add(base);
     // Tiang
     const pole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.05, 0.05, 3),
@@ -31,21 +38,21 @@ export function createPlayer({ scene, camera, app }) {
     // Bola di puncak — kelip saat dekat
     const ball = new THREE.Mesh(
       new THREE.SphereGeometry(0.25, 12, 12),
-      new THREE.MeshLambertMaterial({ color: '#E8B04B', emissive: '#E8B04B' })
+      new THREE.MeshLambertMaterial({ color: '#E8B04B' })
     );
     ball.position.y = 3;
     g.add(ball);
     g.position.set(loc.position.x, 0, loc.position.z);
     g.userData = { data: loc, ball };
     scene.add(g);
-    return g;
+    return { data: loc, mesh: g, ball };
   }
 
   function nearestMarker(markers, radius) {
     let best = null;
     let bestDist = radius;
     for (const m of markers) {
-      const d = state.pos.distanceTo(m.position);
+      const d = state.pos.distanceTo(m.mesh.position);
       if (d < bestDist) {
         bestDist = d;
         best = m;
@@ -94,7 +101,6 @@ export function createPlayer({ scene, camera, app }) {
           state.joystick.dy = 0;
         }
       }
-      state.interactPressed = false;
     }, { passive: true });
 
     // Fallback keyboard (desktop)

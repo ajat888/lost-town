@@ -1,3 +1,4 @@
+import { runStory } from '../story.js';
 export function run(ctx, loc) {
-  // Minigame menyusul
+  return runStory(ctx, loc);
 }

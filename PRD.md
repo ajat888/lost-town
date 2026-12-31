@@ -115,9 +115,18 @@ Field wajib: en, id, example. Opsional: audio, image.
 - Grain overlay opacity 5% sudah ada di #grain.
 
 ## 7. Status Saat Ini
-- [x] src/main.js — bootstrap, loop, dispatch minigame
+- [x] index.html — #app, #scene, #grain, module main.js, fonts
+- [x] src/main.js — bootstrap, loop, dispatch minigame (+ error handling import dinamis)
+- [x] src/game/scene.js — kamera, cahaya, ground low-poly, fog, props
+- [x] src/game/player.js — avatar, kontrol sentuh/keyboard, marker 3D
+- [x] src/game/locations.js — 4 lokasi + posisi
+- [x] src/game/progress.js — load/save localStorage
+- [x] src/ui/hud.js — chip judul/XP/progress/prompt
 - [x] src/ui/theme.css — token warna, font, komponen dasar
-- [ ] Semua file lain (lihat §4)
+- [x] src/game/minigames/*.js — stub run(ctx, loc) valid (isi menyusul)
+- [ ] src/game/spaced-rep.js — logika jadwal review
+- [ ] src/ui/dialog.js — dialog NPC
+- [ ] src/data/vocab/market.json — isi kosakata
 
 ### 7.1 Elemen HTML wajib di index.html
 main.js dan theme.css mengandalkan ketiga elemen ini:

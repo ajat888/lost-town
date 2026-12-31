@@ -1,9 +1,15 @@
-// Progress tersimpan di localStorage — sederhana, satu kunci
+// Progress tersimpan di localStorage — satu kunci, default sesuai PRD §5.5
 const KEY = 'lost-town-progress';
 
 const DEFAULTS = {
-  visited: [],    // id lokasi yang sudah dikunjungi
-  flags: {},     // kunci cerita bebas, mis. flags.sumurSeen = true
+  xp: 0,
+  level: 1,
+  streak: 0,
+  lastPlay: null,
+  unlocked: ['market'],
+  reviewQueue: [],
+  visited: [], // id lokasi yang sudah dikunjungi
+  flags: {},   // kunci cerita bebas, mis. flags.sumurSeen = true
 };
 
 export function loadProgress() {

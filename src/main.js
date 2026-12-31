@@ -1,20 +1,24 @@
+import './ui/theme.css';
 import { loadProgress } from './game/progress.js';
 import { LOCATIONS } from './game/locations.js';
 import { createScene } from './game/scene.js';
 import { createPlayer } from './game/player.js';
 import { createHud } from './ui/hud.js';
 
-const app = document.getElementById('app');
+function boot() {
+  const app = document.getElementById('app');
+  const canvasEl = document.getElementById('scene');
+  if (!app || !canvasEl) {
+    document.body.textContent =
+      'Elemen #app atau #scene tidak ditemukan — periksa index.html.';
+    return;
+  }
 
-async function boot() {
   // 1. progress
   const progress = loadProgress();
 
-  // 2. scene
-  const { scene, camera, renderer, clock, start } = createScene(
-    document.getElementById('scene'),
-    app
-  );
+  // 2. scene (pakai canvas yang sama dengan index.html)
+  const { scene, camera, renderer, clock, start } = createScene(canvasEl, app);
 
   // 3. player (kontrol sentuh)
   const player = createPlayer({ scene, camera, app });
@@ -22,7 +26,7 @@ async function boot() {
   // 4. HUD
   const hud = createHud({ app, progress });
 
-  // 5. lokasi — sementara render penanda tiap lokasi
+  // 5. lokasi — penanda 3D tiap lokasi
   const markers = LOCATIONS.map((loc) => player.addMarker(loc));
 
   // 6. resize
@@ -33,14 +37,19 @@ async function boot() {
   });
 
   // 7. loop
+  let busy = false;
   function tick() {
     const dt = clock.getDelta();
     player.update(dt);
 
-    const near = player.nearestMarker(markers, 2.5);
-    hud.setPrompt(near ? `[${near.data.name}] — tekan` : null);
-    if (near && player.consumeInteract()) {
-      enterLocation(near.data, { scene, camera, player, hud, progress });
+    if (!busy) {
+      const near = player.nearestMarker(markers, 2.5);
+      hud.setPrompt(near ? `[${near.data.name}] — tekan` : null);
+      if (near && player.consumeInteract()) {
+        busy = true;
+        enterLocation(near.data, { scene, camera, player, hud, progress })
+          .finally(() => { busy = false; });
+      }
     }
 
     renderer.render(scene, camera);
@@ -52,11 +61,18 @@ async function boot() {
 
 async function enterLocation(loc, ctx) {
   // Dinamis impor minigame sesuai lokasi — biar bundle awal kecil
-  const mod = await import(`./game/minigames/${loc.minigame}.js`);
   ctx.hud.hidePrompt();
   ctx.player.setLocked(true);
-  await mod.run(ctx, loc);
-  ctx.player.setLocked(false);
+  try {
+    const mod = await import(`./game/minigames/${loc.minigame}.js`);
+    if (typeof mod.run !== 'function') throw new Error('modul tanpa run()');
+    await mod.run(ctx, loc);
+  } catch {
+    ctx.hud.setPrompt(`[${loc.name}] — mini-game gagal dimuat`);
+    setTimeout(() => ctx.hud.setPrompt(null), 2500);
+  } finally {
+    ctx.player.setLocked(false);
+  }
 }
 
 boot();
