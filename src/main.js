@@ -20,7 +20,7 @@ function boot() {
   // 2. scene (pakai canvas yang sama dengan index.html)
   const { scene, camera, renderer, clock, start } = createScene(canvasEl, app);
 
-  // 3. player (kontrol sentuh)
+  // 3. player (kontrol sentuh + kamera over-shoulder)
   const player = createPlayer({ scene, camera, app });
 
   // 4. HUD
@@ -41,6 +41,9 @@ function boot() {
   function tick() {
     const dt = clock.getDelta();
     player.update(dt);
+
+    const far = player.nearestMarker(markers, 9);
+    hud.setZone(far ? far.data.name : 'Kota Hilang');
 
     if (!busy && performance.now() >= promptBlock) {
       const near = player.nearestMarker(markers, 2.5);

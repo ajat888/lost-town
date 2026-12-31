@@ -8,7 +8,7 @@ memulihkan kosakata lewat mini-game kontekstual.
 - Target device: HP Android mid-low (2–4 GB RAM), browser mobile.
 - Target performa: 60fps.
 - Target bundle awal: **< 500 KB gzip** (di luar aset).
-- Tema visual: low-poly, warna senja, neo-brutal ringan.
+- Tema visual: stylized semi-realistic ala Mobile Legends / PUBG Mobile, warna senja, HUD gelap bersudut terpotong.
 
 ## 2. Batasan & Workflow (WAJIB DIIKUTI)
 - Development 100% dari HP.
@@ -16,7 +16,7 @@ memulihkan kosakata lewat mini-game kontekstual.
 - Build & install dependensi: **GitHub Actions** (bukan di Termux).
 - Deploy: **Vercel** (auto-deploy dari repo, tanpa CLI).
 - **Maks 500 baris per file.** 1 file = 1 tanggung jawab. Data di JSON.
-- **UI anti-AI-slop** (lihat §6).
+- **Visual & HUD mobile game** (lihat §6).
 
 ## 3. Stack
 - Vite + vanilla JavaScript (ESM)
@@ -104,31 +104,42 @@ Field wajib: en, id, example. Opsional: audio, image.
 }
 ~~~
 
-## 6. Aturan UI Anti-AI-Slop (HARUS DIPATUHI)
-- Palet: hanya dari token `theme.css`. Dilarang gradient ungu-biru.
-- Font: Fraunces (display) + IBM Plex Mono (body). Jangan Inter.
-- Dilarang: glassmorphism, backdrop-blur, emoji sebagai ikon, soft shadow.
-- Border 2px solid --c-ink, shadow offset keras 4px 4px 0.
-- Semua sudut 8px (seragam), jangan campur 0px/rounded.
-- Satu aksen CTA (--c-dusk). Sisanya netral.
-- Ikon = SVG garis tebal atau sprite.
-- Grain overlay opacity 5% sudah ada di #grain.
+## 6. Aturan Visual & HUD Mobile Game (HARUS DIPATUHI)
+- Referensi: Mobile Legends, PUBG Mobile, Wild Rift. Gaya stylized semi-realistic, bukan kotak low-poly.
+- Font: Rajdhani (display & angka; fallback Barlow Condensed) + Chakra Petch (body). Diimpor di index.html.
+- Palet HUD: panel gelap translucent rgba(10,14,20,0.75–0.85), aksen emas #F5C451 dan cyan #38BDF8, teks #F8FAFC, border metalik tipis (gradient steel). Semua token di theme.css.
+- Bentuk panel: sudut terpotong (clip-path polygon/notch), bukan kotak bulat polos. Boleh glow halus dan gradient metalik tipis.
+- Tombol aksi dan joystick boleh bulat (ring + knob metalik).
+- DILARANG: emoji sebagai ikon, glassmorphism, backdrop-blur berat, soft shadow besar. Ikon = SVG garis tebal (stroke-width ≥ 2.5).
+- Kamera: third-person over-shoulder / follow ala PUBG. Jarak ~5.6, tinggi ~3, lookAt sedikit di atas kepala, FOV 55, interpolasi halus.
+- Render: ACESFilmic, sRGB, exposure 1.1, PCFSoft shadow 2048. Lighting 3 titik: matahari hangat #FFD29D (berbayangan), hemisphere langit #4A6FA5 / tanah #8A6A48, rim dingin #7FB3FF intensitas rendah.
+- Tekstur: prosedural CanvasTexture (cobble, tanah, papan, bata, plester, terpal, genteng). Material MeshStandardMaterial dengan roughness bervariasi. Tidak ada noise buram.
+- Post-processing berat dilarang. Vignette dan grain 5% boleh lewat CSS overlay.
 
 ## 7. Status Saat Ini
-- [x] index.html — #app, #scene, #grain, module main.js, fonts
-- [x] src/main.js — bootstrap, loop, prompt+tombol interaksi per marker, dispatch minigame (`run(ctx, loc)`), error handling import dinamis + promptBlock
-- [x] src/game/scene.js — render PCFSoft + pixelRatio 2, cahaya dusk (dir shadow/ambient/hemi), FogExp2, langit gradien CSS, ground CanvasTexture prosedural + jalan setapak, 6 rumah prisma, 6 pohon, batu, 2 lampu
-- [x] src/game/player.js — avatar low-poly + bob jalan, joystick virtual kiri bawah (pointer events) + tombol interaksi kanan bawah (setNear), kamera eye-level follow halus, batas gerak ±15, marker pedestal+pilar+bendera animasi idle, keyboard WASD
-- [x] src/game/locations.js — 4 lokasi + posisi + warna marker
+- [x] index.html — #app, #scene, #vignette, #grain; font Rajdhani + Chakra Petch
+- [x] src/main.js — bootstrap, loop, zona aktif (hud.setZone), prompt + tombol interaksi, dispatch minigame (`run(ctx, loc)`), error handling import dinamis + promptBlock
+- [x] src/game/scene.js — renderer ACES + sRGB + PCFSoft 2048, 3 titik cahaya, fog senja, tanah dirt, jalur, alun-alun cobble
+- [x] src/game/materials.js — cache MeshStandardMaterial per kunci
+- [x] src/game/textures.js — tekstur prosedural: cobble, dirt, planks, brick, plaster, awning, roof
+- [x] src/game/skyline.js — dome gradien senja (shader) + siluet kota & pepohonan di kejauhan
+- [x] src/game/props.js — rumah bata/plester beratap genteng, pohon berlapis, batu bergerigi, tiang lampu emisif
+- [x] src/game/stalls.js — lapak pasar bertenda, gerobak, peti, tong
+- [x] src/game/avatar.js — humanoid stylized: jaket bata, aksen cyan & emas, tas, pivot sendi
+- [x] src/game/marker.js — pedestal, cincin emisif berdenyut, pilar, bendera, ikon melayang
+- [x] src/game/player.js — animasi jalan (sin wave), bob, idle breathing, hadap arah gerak, kamera over-shoulder, batas ±15, keyboard WASD
+- [x] src/game/controls.js — joystick dinamis (muncul di titik sentuh), tombol aksi bulat dengan ring saat dekat marker
 - [x] src/game/progress.js — load/save localStorage, addXp (level tiap 100 XP), touchStreak harian, markVisited, setFlag
-- [x] src/game/spaced-rep.js — addToQueue(word, benar) + getDueWords(now), jadwal 1/3/7 hari, reset ke besok bila salah
-- [x] src/ui/hud.js — chip judul + XP bar tipis (kiri), level+streak ikon SVG (kanan), prompt pill bawah, updateProgress real-time
-- [x] src/ui/dialog.js — dialog NPC: sapaan → daftar kata baru (en/id/contoh, ikon SVG) → tombol CTA
-- [x] src/ui/theme.css — token warna, font, gradien senja #app, HUD/dialog/kartu/joystick/tombol interaksi/grid match
-- [x] src/data/vocab/market.json — 20 kosakata food & shopping (en, id, example)
-- [x] src/game/minigames/match.js — 6–8 kata acak, 2 kolom, state correct/wrong + koreksi, skor→XP, reviewQueue, simpan progress
+- [x] src/game/spaced-rep.js — addToQueue(word, benar) + getDueWords(now), jadwal 1/3/7 hari
+- [x] src/game/locations.js — 4 lokasi + posisi + warna marker
+- [x] src/ui/hud.js — profil + bar XP (kiri), level + streak (kanan), zona aktif (tengah), prompt
+- [x] src/ui/dialog.js — NPC dialog (tidak diubah; tampilan dari theme.css)
+- [x] src/ui/theme.css — token HUD gelap, panel bersudut terpotong, tombol emas, joystick, tombol aksi
+- [x] src/data/vocab/market.json — 20 kosakata food & shopping
+- [x] src/game/minigames/match.js — 6–8 kata acak, 2 kolom, state correct/wrong + koreksi, skor → XP, reviewQueue, simpan progress
 - [x] src/game/minigames/pasar.js — dialog NPC → match (vertical slice Pasar)
-- [x] src/game/minigames/*.js (lain) — stub run(ctx, loc) valid (isi menyusul)
+- [ ] src/game/minigames/{rumah,sumur,gereja,sentence,listen,speak,fill}.js — stub (isi menyusul)
+- [ ] Sprint: belum diimplementasi (tombol aksi = interaksi saja)
 
 ### 7.1 Elemen HTML wajib di index.html
 main.js dan theme.css mengandalkan ketiga elemen ini:
@@ -137,16 +148,17 @@ main.js dan theme.css mengandalkan ketiga elemen ini:
 <canvas id="scene"></canvas>
 <div id="grain"></div>
 ~~~
+Elemen `#vignette` tambahan (overlay CSS, pointer-events none).
 
 ### 7.2 Kontrak modul (dipakai main.js)
 - createScene(canvas, app) → { scene, camera, renderer, clock, start }
 - createPlayer({ scene, camera, app }) →
-  { update(dt), addMarker(loc), nearestMarker(markers, r),
+  { mesh, update(dt), addMarker(loc), nearestMarker(markers, r),
     consumeInteract(), setNear(near|null), setLocked(bool) }
-- addMarker(loc) mengembalikan { data: loc, mesh } — data.name
-  dipakai HUD untuk prompt.
-- createHud({ app, progress }) → { setPrompt(str|null), hidePrompt(), updateProgress() }
-  (setPrompt(null) = sembunyikan prompt; updateProgress() render ulang XP/level/streak)
+- addMarker(loc) mengembalikan { data: loc, mesh } — data.name dipakai HUD untuk prompt.
+- createHud({ app, progress }) → { setPrompt(str|null), hidePrompt(), updateProgress(), setZone(str|null) }
+  (setZone = nama zona di tengah atas; "Kota Hilang" jika tidak ada marker dalam radius 9)
+- createTouchControls(app) (internal controls.js) → { joy: {active,dx,dy}, pressInteract(), consumeInteract(), setNear(), setLocked() }
 - loadProgress() → progressObj
 - saveProgress(progress) → void
 - addXp(progress, points) → level baru (level = floor(xp / 100) + 1)
@@ -154,12 +166,9 @@ main.js dan theme.css mengandalkan ketiga elemen ini:
 - addToQueue(progress, word, correct?, now?) → { word, box, dueAt }
   (modul murni; pemanggil yang saveProgress)
 - getDueWords(progress, now?) → string[]
-- LOCATIONS (array) — tiap item:
-  { id, name, minigame, position: { x, z }, color? (token theme.css), story? }
-- Tiap minigame: export function run(ctx, loc) dengan
-  ctx = { scene, camera, player, hud, progress }; resolve() saat ditutup.
-- createDialog({ app, name, text, words?, button?, onClose })
-  → { el, close }; words = [{ en, id, example? }] (opsional, tampil sebagai daftar).
+- LOCATIONS (array) — tiap item: { id, name, minigame, position: { x, z }, color? (token theme.css), story? }
+- Tiap minigame: export function run(ctx, loc) dengan ctx = { scene, camera, player, hud, progress }; resolve() saat ditutup.
+- createDialog({ app, name, text, words?, button?, onClose }) → { el, close }; words = [{ en, id, example? }] (opsional, tampil sebagai daftar).
 
 ## 8. Next Steps (urutan)
 1. vite.config.js + index.html + package.json (deps: three, vite)
