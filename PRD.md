@@ -121,7 +121,7 @@ Field wajib: en, id, example. Opsional: audio, image.
 - [x] src/game/player.js — avatar, kontrol sentuh/keyboard, marker 3D
 - [x] src/game/locations.js — 4 lokasi + posisi
 - [x] src/game/progress.js — load/save localStorage
-- [x] src/ui/hud.js — chip judul/XP/progress/prompt
+- [x] src/ui/hud.js — chip judul/XP/level+streak/prompt
 - [x] src/ui/theme.css — token warna, font, komponen dasar
 - [x] src/game/minigames/*.js — stub run(ctx, loc) valid (isi menyusul)
 - [ ] src/game/spaced-rep.js — logika jadwal review

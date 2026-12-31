@@ -1,5 +1,3 @@
-import { LOCATIONS } from '../game/locations.js';
-
 function createHud({ app, progress }) {
   const hud = document.createElement('div');
   hud.className = 'hud';
@@ -16,14 +14,11 @@ function createHud({ app, progress }) {
   xp.className = 'hud-chip hud-xp';
   left.appendChild(xp);
 
-  const right = document.createElement('div');
-  right.className = 'hud-chip hud-progress';
-  const bar = document.createElement('div');
-  bar.className = 'hud-progress__bar';
-  right.appendChild(bar);
+  const stats = document.createElement('div');
+  stats.className = 'hud-chip hud-stats';
 
   hud.appendChild(left);
-  hud.appendChild(right);
+  hud.appendChild(stats);
 
   const prompt = document.createElement('div');
   prompt.className = 'hud-chip hud-prompt';
@@ -34,9 +29,7 @@ function createHud({ app, progress }) {
 
   function render() {
     xp.textContent = `XP ${progress.xp ?? 0}`;
-    const total = LOCATIONS.length || 1;
-    const pct = Math.round(((progress.visited || []).length / total) * 100);
-    bar.style.width = `${Math.min(100, pct)}%`;
+    stats.textContent = `LVL ${progress.level ?? 1} · STREAK ${progress.streak ?? 0}`;
   }
   render();
 
