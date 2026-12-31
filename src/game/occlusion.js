@@ -1,4 +1,4 @@
-// Oklusi kamera sederhana: pohon yang berdiri di antara kamera dan pemain disembunyikan agar tidak menutupi layar.
+// Oklusi kamera sederhana: pohon & tiang lampu yang berdiri di antara kamera dan pemain disembunyikan agar tidak menutupi layar.
 // scene.userData.occluders diisi oleh props.js; updateOccluders dipanggil tiap frame dari player.js.
 export function updateOccluders(scene, camera, player) {
   const list = scene.userData.occluders;

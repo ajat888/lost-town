@@ -31,15 +31,16 @@ function cobble() {
   g.fillStyle = '#3F3A31';
   g.fillRect(0, 0, SIZE, SIZE);
   const tones = ['#8C8273', '#7A7062', '#9A8F7C', '#6E665A'];
-  for (let i = 0; i < 170; i++) {
+  // Lebih sedikit & lebih besar agar alun-alun tidak tampak berisik dari kamera.
+  for (let i = 0; i < 80; i++) {
     const x = rnd() * SIZE;
     const y = rnd() * SIZE;
-    const r = 8 + rnd() * 7;
+    const r = 13 + rnd() * 6;
     g.fillStyle = pick(tones);
     g.beginPath();
     g.ellipse(x, y, r, r * 0.72, rnd() * Math.PI, 0, Math.PI * 2);
     g.fill();
-    g.globalAlpha = 0.16;
+    g.globalAlpha = 0.1;
     g.fillStyle = '#FFFFFF';
     g.beginPath();
     g.ellipse(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.22, 0, 0, Math.PI * 2);
