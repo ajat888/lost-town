@@ -67,7 +67,7 @@ function addHouse(scene, { x, z, w, h, d, rot, wall }) {
 function addTree(scene, x, z, s = 1) {
   const g = new THREE.Group();
   const trunk = mesh(
-    new THREE.CylinderGeometry(0.14 * s, 0.2 * s, 1.4 * s, 7),
+    new THREE.CylinderGeometry(0.14 * s, 0.2 * s, 1.4 * s, 10),
     std('trunk', { color: '#5B4636', roughness: 0.95 })
   );
   trunk.position.y = 0.7 * s;
@@ -82,17 +82,18 @@ function addTree(scene, x, z, s = 1) {
     [0.05, 2.9, 0, 0.6, light],
   ];
   for (const [bx, by, bz, r, m] of blobs) {
-    const b = mesh(new THREE.IcosahedronGeometry(r * s, 1), m);
+    const b = mesh(new THREE.IcosahedronGeometry(r * s, 2), m);
     b.position.set(bx * s, by * s, bz * s);
     g.add(b);
   }
   g.position.set(x, 0, z);
   g.rotation.y = x * 0.7;
   scene.add(g);
+  (scene.userData.occluders ||= []).push({ obj: g, x, z, r: 1.6 * s });
 }
 
 function addRock(scene, x, z, s) {
-  const geo = new THREE.IcosahedronGeometry(s, 1);
+  const geo = new THREE.IcosahedronGeometry(s, 2);
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const k = 0.85 + 0.3 * Math.abs(Math.sin(i * 12.9898 + x * 3.1 + z));

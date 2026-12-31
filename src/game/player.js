@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { buildAvatar } from './avatar.js';
 import { buildMarker } from './marker.js';
 import { createTouchControls } from './controls.js';
+import { updateOccluders } from './occlusion.js';
 
 const SPEED = 5;
 const BOUND = 15;
 const CAM_SIDE = 0.9; // geser ke kanan → karakter tampil di sisi kiri layar
 const CAM_UP = 3.0;
 const CAM_BACK = 5.6;
+const LOOK_SIDE = 0.45; // lookAt digeser ke kanan layar → avatar tampil di sepertiga kiri
 const LOOK_Y = 1.6;
 const TAU = Math.PI * 2;
 
@@ -100,7 +102,7 @@ export function createPlayer({ scene, camera, app }) {
     camGoal.set(pos.x + CAM_SIDE, CAM_UP, pos.z - CAM_BACK);
     const k = 1 - Math.exp(-dt * 6);
     camera.position.lerp(camGoal, k);
-    lookGoal.set(pos.x, LOOK_Y, pos.z);
+    lookGoal.set(pos.x - LOOK_SIDE, LOOK_Y, pos.z);
     lookNow.lerp(lookGoal, k);
     camera.lookAt(lookNow);
   }
@@ -129,6 +131,7 @@ export function createPlayer({ scene, camera, app }) {
 
     animateBody(t);
     followCamera(dt);
+    updateOccluders(scene, camera, pos);
   }
 
   function consumeInteract() {

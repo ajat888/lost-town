@@ -13,9 +13,10 @@ const mesh = (geo, mat) => {
 function makeLeg(side, M) {
   const g = new THREE.Group();
   g.position.set(side * 0.13, 0.82, 0);
-  const leg = mesh(new THREE.CapsuleGeometry(0.11, 0.5, 4, 10), M.pants);
+  const leg = mesh(new THREE.CapsuleGeometry(0.11, 0.5, 6, 14), M.pants);
   leg.position.y = -0.36;
-  const shoe = mesh(new THREE.BoxGeometry(0.2, 0.14, 0.32), M.shoe);
+  const shoe = mesh(new THREE.SphereGeometry(0.11, 14, 10), M.shoe);
+  shoe.scale.set(0.9, 0.62, 1.45);
   shoe.position.set(0, -0.76, 0.06);
   g.add(leg, shoe);
   return g;
@@ -23,14 +24,15 @@ function makeLeg(side, M) {
 
 function makeArm(side, M) {
   const g = new THREE.Group();
-  g.position.set(side * 0.36, 1.4, 0);
-  const sleeve = mesh(new THREE.CapsuleGeometry(0.075, 0.3, 4, 8), M.jacket);
+  g.position.set(side * 0.27, 1.4, 0);
+  const joint = mesh(new THREE.SphereGeometry(0.09, 12, 10), M.jacket);
+  const sleeve = mesh(new THREE.CapsuleGeometry(0.075, 0.3, 6, 12), M.jacket);
   sleeve.position.y = -0.23;
   const cuff = mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.05, 10), M.accent);
   cuff.position.y = -0.4;
-  const hand = mesh(new THREE.SphereGeometry(0.07, 10, 8), M.skin);
+  const hand = mesh(new THREE.SphereGeometry(0.07, 12, 10), M.skin);
   hand.position.y = -0.5;
-  g.add(sleeve, cuff, hand);
+  g.add(joint, sleeve, cuff, hand);
   return g;
 }
 

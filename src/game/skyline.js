@@ -1,6 +1,5 @@
 // Langit senja (dome gradien) + siluet kota dan pepohonan di kejauhan agar horizon tidak kosong.
 import * as THREE from 'three';
-import { std } from './materials.js';
 
 export const HORIZON = '#E9A46A';
 const ZENITH = '#1B2A44';
@@ -34,26 +33,43 @@ export function addSky(scene) {
   scene.add(dome);
 }
 
-export function addBackdrop(scene) {
-  const bldg = std('bd-bldg', { color: '#3A3550', roughness: 1 });
-  const tree = std('bd-tree', { color: '#26423A', roughness: 1 });
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2;
-    const r = 42 + ((i * 37) % 11);
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    if (i % 3 === 0) {
-      const w = 5 + (i % 4);
-      const h = 9 + ((i * 5) % 9);
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 6), bldg);
-      b.position.set(x, h / 2, z);
-      b.rotation.y = -a;
-      scene.add(b);
-    } else {
-      const t = new THREE.Mesh(new THREE.SphereGeometry(3.5 + (i % 3), 10, 8), tree);
-      t.position.set(x, 3.5, z);
-      t.scale.y = 1.4;
-      scene.add(t);
-    }
+// Silhouette kota & pohon dari kanvas transparan, dipasang di silinder mengelilingi area main.
+function drawSilhouette() {
+  const W = 2048;
+  const H = 256;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#3A3550';
+  for (let i = 0, x = 0; x < W; i++) {
+    const w = 48 + ((i * 53) % 52);
+    const h = 60 + ((i * 97) % 110);
+    g.fillRect(x, H - h, w, h);
+    x += w + 4 + ((i * 17) % 10);
   }
+  g.fillStyle = '#26423A';
+  for (let i = 0, x = 20; x < W; i++) {
+    const r = 26 + ((i * 29) % 22);
+    g.beginPath();
+    g.arc(x, H - r * 0.9, r, 0, Math.PI * 2);
+    g.fill();
+    g.fillRect(x - 4, H - r * 0.9, 8, r * 0.9);
+    x += r * 1.6 + ((i * 13) % 20);
+  }
+  return cv;
+}
+
+export function addBackdrop(scene) {
+  const tex = new THREE.CanvasTexture(drawSilhouette());
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, 26, 72, 1, true), mat);
+  ring.position.y = 13;
+  scene.add(ring);
 }
