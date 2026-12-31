@@ -117,12 +117,12 @@ Field wajib: en, id, example. Opsional: audio, image.
 ## 7. Status Saat Ini
 - [x] index.html — #app, #scene, #grain, module main.js, fonts
 - [x] src/main.js — bootstrap, loop, dispatch minigame (+ error handling import dinamis)
-- [x] src/game/scene.js — kamera, cahaya, ground low-poly, fog, props
-- [x] src/game/player.js — avatar, kontrol sentuh/keyboard, marker 3D
-- [x] src/game/locations.js — 4 lokasi + posisi
+- [x] src/game/scene.js — render PCFSoft + pixelRatio 2, cahaya dusk (dir shadow/ambient/hemi), FogExp2, langit gradien CSS, ground CanvasTexture prosedural + jalan setapak, 6 rumah prisma, 6 pohon, batu, 2 lampu
+- [x] src/game/player.js — avatar low-poly (badan/kepala/kaki/lengan) + bob jalan, kamera eye-level (0,3.5,7) FOV 45, marker pedestal+pilar+bendera animasi idle, kontrol sentuh/keyboard
+- [x] src/game/locations.js — 4 lokasi + posisi + warna marker
 - [x] src/game/progress.js — load/save localStorage
-- [x] src/ui/hud.js — chip judul/XP/level+streak/prompt
-- [x] src/ui/theme.css — token warna, font, komponen dasar
+- [x] src/ui/hud.js — chip judul + XP bar tipis (kiri), level+streak ikon SVG (kanan), prompt pill bawah
+- [x] src/ui/theme.css — token warna, font, gradien senja #app, komponen HUD/dialog/kartu
 - [x] src/game/minigames/*.js — stub run(ctx, loc) valid (isi menyusul)
 - [ ] src/game/spaced-rep.js — logika jadwal review
 - [ ] src/ui/dialog.js — dialog NPC
@@ -148,7 +148,7 @@ main.js dan theme.css mengandalkan ketiga elemen ini:
 - loadProgress() → progressObj
 - saveProgress(progress) → void
 - LOCATIONS (array) — tiap item:
-  { id, name, minigame, position: { x, z } }
+  { id, name, minigame, position: { x, z }, color? (token theme.css), story? }
 - Tiap minigame: export function run(ctx, loc) dengan
   ctx = { scene, camera, player, hud, progress }.
 

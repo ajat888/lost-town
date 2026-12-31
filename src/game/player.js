@@ -1,14 +1,118 @@
 import * as THREE from 'three';
 
-// Player: avatar sederhana + kontrol sentuh (virtual joystick kiri, interact kanan)
-// Posisi kamera mengikuti dari atas-belakang.
-export function createPlayer({ scene, camera, app }) {
-  const mesh = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.4, 0.9, 4, 8),
-    new THREE.MeshLambertMaterial({ color: '#F4EDE0' })
-  );
-  mesh.position.set(0, 0.7, 0);
+// Warna dari token theme.css
+const C = {
+  paper: '#F4EDE0',
+  ink: '#1A1410',
+  brick: '#A65D45',
+  muted: '#7A6E5D',
+  dusk: '#E8B04B',
+  ok: '#4F7A3E',
+};
+
+const mat = (color, extra = {}) =>
+  new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+
+function shadowed(mesh) {
   mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+// Siluet manusiawi low-poly: badan + kepala + 2 kaki + 2 lengan.
+function buildAvatar() {
+  const g = new THREE.Group();
+  const coat = mat(C.paper);
+  const dark = mat(C.ink);
+  const skin = mat('#E0B68C');
+
+  const body = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.85, 0.34), coat));
+  body.position.y = 1.0;
+  g.add(body);
+
+  const head = shadowed(new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 0), skin));
+  head.position.y = 1.66;
+  g.add(head);
+
+  const hat = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.26, 6), mat(C.brick)));
+  hat.position.y = 1.9;
+  g.add(hat);
+
+  const legGeo = new THREE.BoxGeometry(0.2, 0.58, 0.22);
+  const legL = shadowed(new THREE.Mesh(legGeo, dark));
+  legL.position.set(-0.16, 0.29, 0);
+  g.add(legL);
+  const legR = shadowed(new THREE.Mesh(legGeo, dark));
+  legR.position.set(0.16, 0.29, 0);
+  g.add(legR);
+
+  const armGeo = new THREE.BoxGeometry(0.14, 0.68, 0.16);
+  const armL = shadowed(new THREE.Mesh(armGeo, coat));
+  armL.position.set(-0.42, 1.02, 0);
+  g.add(armL);
+  const armR = shadowed(new THREE.Mesh(armGeo, coat));
+  armR.position.set(0.42, 1.02, 0);
+  g.add(armR);
+
+  // Bayangan kontak (bulat tipis) agar avatar tidak "melayang".
+  const blob = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42, 10),
+    new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.18 })
+  );
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = 0.03;
+  g.add(blob);
+
+  g.userData.parts = { legL, legR, armL, armR, body, head };
+  return g;
+}
+
+// Marker lokasi: pedestal batu + pilar + bendera, dengan animasi idle.
+function buildMarker(loc) {
+  const g = new THREE.Group();
+  const stone = mat(C.muted);
+  const stoneDark = mat('#5F5546');
+
+  const base = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 0.3, 6), stoneDark));
+  base.position.y = 0.15;
+  g.add(base);
+  const step = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.72, 0.22, 6), stone));
+  step.position.y = 0.4;
+  g.add(step);
+
+  const pillar = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.0, 0.32), stone));
+  pillar.position.y = 1.5;
+  g.add(pillar);
+  const cap = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.46), stoneDark));
+  cap.position.y = 2.55;
+  g.add(cap);
+
+  // Bendera berayun + ikon berputar di puncak
+  const flag = new THREE.Group();
+  const cloth = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 0.4, 0.04),
+    mat(loc.color || C.dusk, { emissive: loc.color || C.dusk, emissiveIntensity: 0.25 })
+  );
+  cloth.position.x = 0.33;
+  flag.add(shadowed(cloth));
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5), mat(C.ink));
+  pole.position.y = 0.45;
+  flag.add(pole);
+  flag.position.set(0, 2.62, 0);
+  g.add(flag);
+
+  const icon = shadowed(new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), mat(loc.color || C.dusk)));
+  icon.position.y = 3.25;
+  g.add(icon);
+
+  g.position.set(loc.position.x, 0, loc.position.z);
+  g.userData = { data: loc, flag, icon };
+  return g;
+}
+
+export function createPlayer({ scene, camera, app }) {
+  const mesh = buildAvatar();
+  mesh.position.set(0, 0, 0);
   scene.add(mesh);
 
   const state = {
@@ -16,43 +120,27 @@ export function createPlayer({ scene, camera, app }) {
     locked: false,
     joystick: { active: false, dx: 0, dy: 0 },
     interactPressed: false,
+    walkPhase: 0,
+    moving: false,
   };
 
-  // === Marker (penanda lokasi) ===
+  const markers = [];
   function addMarker(loc) {
-    const g = new THREE.Group();
-    // Pedestal batu sebagai penanda lokasi
-    const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.8, 0.95, 0.35, 6),
-      new THREE.MeshLambertMaterial({ color: '#7A6E5D', flatShading: true })
-    );
-    base.position.y = 0.175;
-    g.add(base);
-    // Tiang
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 3),
-      new THREE.MeshLambertMaterial({ color: '#A65D45' })
-    );
-    pole.position.y = 1.5;
-    g.add(pole);
-    // Bola di puncak — kelip saat dekat
-    const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.25, 12, 12),
-      new THREE.MeshLambertMaterial({ color: '#E8B04B' })
-    );
-    ball.position.y = 3;
-    g.add(ball);
-    g.position.set(loc.position.x, 0, loc.position.z);
-    g.userData = { data: loc, ball };
+    const g = buildMarker(loc);
     scene.add(g);
-    return { data: loc, mesh: g, ball };
+    const entry = { data: loc, mesh: g };
+    markers.push(entry);
+    return entry;
   }
 
-  function nearestMarker(markers, radius) {
+  function nearestMarker(list, radius) {
     let best = null;
     let bestDist = radius;
-    for (const m of markers) {
-      const d = state.pos.distanceTo(m.mesh.position);
+    for (const m of list) {
+      m.mesh.getWorldPosition(tmpVec);
+      const dx = tmpVec.x - state.pos.x;
+      const dz = tmpVec.z - state.pos.z;
+      const d = Math.hypot(dx, dz);
       if (d < bestDist) {
         bestDist = d;
         best = m;
@@ -60,12 +148,12 @@ export function createPlayer({ scene, camera, app }) {
     }
     return best;
   }
+  const tmpVec = new THREE.Vector3();
 
-  // === Kontrol sentuh ===
+  // === Kontrol sentuh + keyboard ===
   function initTouch() {
     app.addEventListener('touchstart', (e) => {
       for (const t of e.changedTouches) {
-        // Setengah kiri layar = joystick, kanan = interact
         if (t.clientX < window.innerWidth / 2) {
           state.joystick.active = true;
           state.joystick.id = t.identifier;
@@ -84,7 +172,6 @@ export function createPlayer({ scene, camera, app }) {
         if (t.identifier === state.joystick.id) {
           const dx = t.clientX - state.joystick.ox;
           const dy = t.clientY - state.joystick.oy;
-          // Normalisasi, radius max 50px
           const len = Math.hypot(dx, dy);
           const cap = Math.min(1, len / 50);
           state.joystick.dx = len > 0 ? (dx / len) * cap : 0;
@@ -103,7 +190,6 @@ export function createPlayer({ scene, camera, app }) {
       }
     }, { passive: true });
 
-    // Fallback keyboard (desktop)
     const keys = {};
     window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -111,11 +197,23 @@ export function createPlayer({ scene, camera, app }) {
   }
   initTouch();
 
+  const parts = mesh.userData.parts;
+
   function update(dt) {
+    // Animasi idle marker tetap jalan walau player terkunci.
+    const t = performance.now() / 1000;
+    for (const m of markers) {
+      const { flag, icon } = m.mesh.userData;
+      if (flag) flag.rotation.y = Math.sin(t * 2.2 + m.mesh.position.x) * 0.35;
+      if (icon) {
+        icon.rotation.y = t * 1.4;
+        icon.position.y = 3.25 + Math.sin(t * 2.4 + m.mesh.position.z) * 0.09;
+      }
+    }
+
     if (state.locked) return;
 
     let mx = 0, mz = 0;
-    // Keyboard dulu
     if (state.keys) {
       if (state.keys['KeyW'] || state.keys['ArrowUp']) mz -= 1;
       if (state.keys['KeyS'] || state.keys['ArrowDown']) mz += 1;
@@ -123,23 +221,40 @@ export function createPlayer({ scene, camera, app }) {
       if (state.keys['KeyD'] || state.keys['ArrowRight']) mx += 1;
       if (state.keys['Space']) state.interactPressed = true;
     }
-    // Joystick
     if (state.joystick.active) {
       mx += -state.joystick.dx;
       mz += state.joystick.dy;
     }
 
-    const speed = 5;
-    state.pos.x += mx * speed * dt;
-    state.pos.z += mz * speed * dt;
+    const mag = Math.hypot(mx, mz);
+    state.moving = mag > 0.05;
+    if (state.moving) {
+      const speed = 5;
+      state.pos.x += (mx / Math.max(1, mag)) * speed * dt;
+      state.pos.z += (mz / Math.max(1, mag)) * speed * dt;
+      // Hadap arah gerak
+      mesh.rotation.y = Math.atan2(mx, mz);
+      state.walkPhase += dt * 10 * Math.min(1, mag);
+    } else {
+      state.walkPhase *= Math.max(0, 1 - dt * 8);
+    }
 
-    // Batasi di area kota (±15 unit)
+    // Batasi di area kota
     state.pos.x = THREE.MathUtils.clamp(state.pos.x, -15, 15);
     state.pos.z = THREE.MathUtils.clamp(state.pos.z, -15, 15);
 
-    // Kamera: dari atas-belakang
-    camera.position.set(state.pos.x, 8, state.pos.z + 12);
-    camera.lookAt(state.pos.x, 0, state.pos.z);
+    // Bob + ayun kaki/lengan
+    const bob = state.moving ? Math.abs(Math.sin(state.walkPhase)) * 0.08 : 0;
+    mesh.position.y = bob;
+    const swing = state.moving ? Math.sin(state.walkPhase) * 0.5 : 0;
+    parts.legL.rotation.x = swing;
+    parts.legR.rotation.x = -swing;
+    parts.armL.rotation.x = -swing * 0.7;
+    parts.armR.rotation.x = swing * 0.7;
+
+    // Kamera eye-level mengikuti dari depan-belakang
+    camera.position.set(state.pos.x, 3.5, state.pos.z + 7);
+    camera.lookAt(state.pos.x, 1.1, state.pos.z);
   }
 
   function consumeInteract() {
