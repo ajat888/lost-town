@@ -1,0 +1,168 @@
+/* ===== TOKENS ===== */
+:root {
+  /* Palet Kota Hilang */
+  --c-earth:   #C8A97E;
+  --c-brick:   #A65D45;
+  --c-sky:     #2E3A4F;
+  --c-dusk:    #E8B04B;
+  --c-ink:     #1A1410;
+  --c-paper:   #F4EDE0;
+  --c-muted:   #7A6E5D;
+  --c-danger:  #B5442E;
+  --c-ok:      #4F7A3E;
+
+  /* Font */
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body:    "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Geometri — semua sudut 8px, jangan campur */
+  --r: 8px;
+  --bw: 2px;
+  --shadow: 4px 4px 0 var(--c-ink);
+
+  /* Skala */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--c-sky);
+  color: var(--c-ink);
+  font-family: var(--f-body);
+  font-size: var(--fs-md);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* ===== GRAIN overlay (halus, bukan blur) ===== */
+#grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  z-index: 5;
+}
+
+/* ===== KOMPONEN DASAR ===== */
+.panel {
+  background: var(--c-paper);
+  border: var(--bw) solid var(--c-ink);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: var(--sp-4);
+}
+
+.btn {
+  font: var(--fs-md)/1 var(--f-body);
+  font-weight: 600;
+  background: var(--c-dusk);
+  color: var(--c-ink);
+  border: var(--bw) solid var(--c-ink);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: var(--sp-3) var(--sp-4);
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease;
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c-ink); }
+
+.btn--ghost {
+  background: var(--c-paper);
+}
+.btn--danger { background: var(--c-danger); color: var(--c-paper); }
+
+/* ===== HUD ===== */
+.hud {
+  position: absolute;
+  top: var(--sp-4);
+  left: var(--sp-4);
+  right: var(--sp-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  z-index: 10;
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+
+.hud-chip {
+  background: var(--c-paper);
+  border: var(--bw) solid var(--c-ink);
+  border-radius: var(--r);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow);
+}
+
+/* ===== DIALOG ===== */
+.dialog {
+  position: absolute;
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 20;
+  max-width: 520px;
+  margin-inline: auto;
+}
+.dialog__name {
+  font-family: var(--f-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--c-brick);
+  margin-bottom: var(--sp-2);
+}
+.dialog__text { font-size: var(--fs-md); line-height: 1.5; }
+.dialog__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+/* ===== KARTU (minigame) ===== */
+.card {
+  background: var(--c-paper);
+  border: var(--bw) solid var(--c-ink);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: var(--sp-4);
+  text-align: center;
+  font-family: var(--f-display);
+  font-size: var(--fs-lg);
+  user-select: none;
+  cursor: pointer;
+}
+.card[data-state="correct"] { background: #D6E5C8; border-color: var(--c-ok); }
+.card[data-state="wrong"]   { background: #EBC9BE; border-color: var(--c-danger); }
+
+/* ===== UTIL ===== */
+.hidden { display: none !important; }
