@@ -1,5 +1,8 @@
 import { loadProgress } from './game/progress.js';
 import { LOCATIONS } from './game/locations.js';
+import { createScene } from './game/scene.js';
+import { createPlayer } from './game/player.js';
+import { createHud } from './ui/hud.js';
 
 const app = document.getElementById('app');
 

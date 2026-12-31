@@ -1,14 +1,12 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: './',
+  base: '/',
   build: {
     target: 'es2020',
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three']
-        }
+        manualChunks: { three: ['three'] }
       }
     }
   }
