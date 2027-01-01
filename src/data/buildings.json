@@ -11,7 +11,7 @@
       "quizSecondsPerCorrect": 15,
       "requires": null,
       "production": {
-        "coinsPerMinute": 6,
+        "coinsPerMinute": 20,
         "population": 2
       },
       "color": "#C98B5E"

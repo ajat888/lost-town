@@ -9,9 +9,11 @@ import { recordAnswer, problemWords } from './learning-log.js';
 import { canStartQuiz, findDef, speedUp } from './build-state.js';
 import {
   QUESTIONS,
+  blankSentence,
   checkAnswer,
   isGuess,
   pickQuizWords,
+  questionType,
   quizBoost,
   secondsPerCorrect,
 } from './quiz-logic.js';
@@ -69,10 +71,15 @@ export function runQuiz(ctx, entry) {
     const fb = el('div', 'quiz__fb');
     panel.append(head, meta, prompt, form, fb);
 
+    // Jenis soal yang benar-benar dipakai. Transfer jatuh ke ingat jika kalimat kedua tidak valid.
+    let qType = 'recall';
+
     function showQuestion() {
       const w = words[index];
-      meta.textContent = `Soal ${index + 1} dari ${words.length}`;
-      prompt.textContent = w.id;
+      const blanked = questionType(index) === 'transfer' ? blankSentence(w.example2, w.en) : null;
+      qType = blanked ? 'transfer' : 'recall';
+      meta.textContent = `Soal ${index + 1} dari ${words.length}${qType === 'transfer' ? ' · isi kata yang kosong' : ''}`;
+      prompt.textContent = blanked ?? w.id;
       input.value = '';
       input.disabled = false;
       submit.disabled = false;
@@ -129,7 +136,7 @@ export function runQuiz(ctx, entry) {
         gained += secondsPerCorrect(findDef(defs, entry.type));
       }
 
-      recordAnswer(progress, { word: w.en, topic: def.topic, mode: 'fill', type: 'recall', correct: ok, ms });
+      recordAnswer(progress, { word: w.en, topic: def.topic, mode: 'fill', type: qType, correct: ok, ms });
       addToQueue(progress, w.en, ok && !guess);
 
       input.disabled = true;

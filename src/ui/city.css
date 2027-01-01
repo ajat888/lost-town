@@ -114,3 +114,17 @@
 /* Mode ringan ?lite=1: lapisan layar penuh dimatikan (grain SVG feTurbulence dan vignette) */
 body.lite #grain,
 body.lite #vignette { display: none; }
+
+/* Laporan belajar */
+.report-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 108px);
+  right: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  z-index: 10;
+}
+.report__row { display: grid; gap: 2px; padding: var(--sp-2) 0; border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+.report__label { font: 600 var(--fs-sm)/1.2 var(--f-body); color: var(--c-muted); }
+.report__value { font: 700 var(--fs-lg)/1.2 var(--f-display); color: var(--c-white); }
+.report__note { font-size: 12px; color: var(--c-muted); }

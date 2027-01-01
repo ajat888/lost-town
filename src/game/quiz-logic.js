@@ -42,6 +42,21 @@ export function shuffle(arr, rng = Math.random) {
   return a;
 }
 
+// Jenis soal ke-i: ingat (id -> en) untuk genap, transfer (kalimat baru, kata dikosongkan) untuk ganjil (PRD §5.8-C).
+export function questionType(index) {
+  return index % 2 === 1 ? 'transfer' : 'recall';
+}
+
+// Kosongkan kata target di kalimat. Mengembalikan null jika kata tidak muncul tepat sekali.
+export function blankSentence(sentence, word) {
+  if (!sentence || !word) return null;
+  const esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`\\b${esc}\\b`, 'gi');
+  const found = sentence.match(re) || [];
+  if (found.length !== 1) return null;
+  return sentence.replace(re, '___');
+}
+
 // Kata bermasalah (problemSet) didahulukan, sisanya acak. Tidak mengulang kata dalam satu kuis.
 export function pickQuizWords(vocab, problemSet = new Set(), rng = Math.random, count = QUESTIONS) {
   const problem = shuffle(vocab.filter((w) => problemSet.has(w.en)), rng);

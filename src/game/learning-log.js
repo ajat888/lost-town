@@ -72,3 +72,38 @@ export function problemWords(log, now = Date.now(), threshold = 3) {
   }
   return [...wrongCount].filter(([, n]) => n >= threshold).map(([w]) => w);
 }
+
+// Metrik C (PRD §5.8): selisih akurasi ingat vs transfer, dihitung per kata yang punya keduanya.
+// Nilai 0,15 berarti 15 poin persentase. Target ≤ 0,15. Null jika belum ada kata yang punya keduanya.
+export function transferGap(log, now = Date.now()) {
+  const byWord = new Map();
+  for (const e of log) {
+    if (now - e.t > WEEK || e.guess) continue;
+    if (e.type !== 'recall' && e.type !== 'transfer') continue;
+    const slot = byWord.get(e.word) || { recall: [], transfer: [] };
+    slot[e.type].push(e.correct);
+    byWord.set(e.word, slot);
+  }
+  const gaps = [];
+  for (const { recall, transfer } of byWord.values()) {
+    if (!recall.length || !transfer.length) continue;
+    const r = recall.filter(Boolean).length / recall.length;
+    const t = transfer.filter(Boolean).length / transfer.length;
+    gaps.push(r - t);
+  }
+  if (!gaps.length) return null;
+  return gaps.reduce((a, b) => a + b, 0) / gaps.length;
+}
+
+// Ringkasan 7 hari untuk layar laporan (learning-report.js). Semua angka dari modul murni ini.
+export function summarize(log, now = Date.now()) {
+  const recent = log.filter((e) => now - e.t <= WEEK && !e.guess);
+  const accuracy = recent.length ? recent.filter((e) => e.correct).length / recent.length : null;
+  return {
+    answers: recent.length,
+    accuracy,
+    activeRecall: activeRecallShare(log, now),
+    transferGap: transferGap(log, now),
+    problemWords: problemWords(log, now),
+  };
+}

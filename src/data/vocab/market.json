@@ -1,25 +1,125 @@
 {
   "id": "market",
   "words": [
-    { "en": "apple", "id": "apel", "example": "I buy an apple at the market." },
-    { "en": "bread", "id": "roti", "example": "She sells fresh bread every morning." },
-    { "en": "cheap", "id": "murah", "example": "The fish is cheap today." },
-    { "en": "buy", "id": "membeli", "example": "I want to buy two eggs." },
-    { "en": "market", "id": "pasar", "example": "The market opens at six." },
-    { "en": "rice", "id": "nasi", "example": "We eat rice for lunch." },
-    { "en": "fish", "id": "ikan", "example": "This fish is very fresh." },
-    { "en": "egg", "id": "telur", "example": "I need one egg for the cake." },
-    { "en": "sugar", "id": "gula", "example": "Please add sugar to my tea." },
-    { "en": "salt", "id": "garam", "example": "The soup needs a little salt." },
-    { "en": "milk", "id": "susu", "example": "The milk is still cold." },
-    { "en": "vegetable", "id": "sayur", "example": "That vegetable looks green and fresh." },
-    { "en": "fruit", "id": "buah", "example": "Fruit is good for your body." },
-    { "en": "meat", "id": "daging", "example": "The meat costs too much." },
-    { "en": "price", "id": "harga", "example": "What is the price of this bag?" },
-    { "en": "money", "id": "uang", "example": "I do not have enough money." },
-    { "en": "pay", "id": "membayar", "example": "You can pay at the counter." },
-    { "en": "sell", "id": "menjual", "example": "They sell spices near the river." },
-    { "en": "expensive", "id": "mahal", "example": "That bag is too expensive for me." },
-    { "en": "bag", "id": "tas", "example": "This bag is strong and light." }
+    {
+      "en": "apple",
+      "id": "apel",
+      "example": "I buy an apple at the market.",
+      "example2": "She packed a red apple in her lunch box."
+    },
+    {
+      "en": "bread",
+      "id": "roti",
+      "example": "She sells fresh bread every morning.",
+      "example2": "We bought warm bread from the bakery."
+    },
+    {
+      "en": "cheap",
+      "id": "murah",
+      "example": "The fish is cheap today.",
+      "example2": "These shoes are cheap, so I will take them."
+    },
+    {
+      "en": "buy",
+      "id": "membeli",
+      "example": "I want to buy two eggs.",
+      "example2": "Can you buy some milk on your way home?"
+    },
+    {
+      "en": "market",
+      "id": "pasar",
+      "example": "The market opens at six.",
+      "example2": "My grandmother goes to the market on Sunday."
+    },
+    {
+      "en": "rice",
+      "id": "nasi",
+      "example": "We eat rice for lunch.",
+      "example2": "Rice is the main food in our village."
+    },
+    {
+      "en": "fish",
+      "id": "ikan",
+      "example": "This fish is very fresh.",
+      "example2": "He caught a big fish near the bridge."
+    },
+    {
+      "en": "egg",
+      "id": "telur",
+      "example": "I need one egg for the cake.",
+      "example2": "Each egg costs two thousand rupiah."
+    },
+    {
+      "en": "sugar",
+      "id": "gula",
+      "example": "Please add sugar to my tea.",
+      "example2": "The coffee is too bitter without sugar."
+    },
+    {
+      "en": "salt",
+      "id": "garam",
+      "example": "The soup needs a little salt.",
+      "example2": "Pass me the salt, please."
+    },
+    {
+      "en": "milk",
+      "id": "susu",
+      "example": "The milk is still cold.",
+      "example2": "The baby drinks warm milk before bed."
+    },
+    {
+      "en": "vegetable",
+      "id": "sayur",
+      "example": "That vegetable looks green and fresh.",
+      "example2": "Grandma cooks one vegetable with every meal."
+    },
+    {
+      "en": "fruit",
+      "id": "buah",
+      "example": "Fruit is good for your body.",
+      "example2": "Mango is my favorite fruit in summer."
+    },
+    {
+      "en": "meat",
+      "id": "daging",
+      "example": "The meat costs too much.",
+      "example2": "We grill meat on the weekend."
+    },
+    {
+      "en": "price",
+      "id": "harga",
+      "example": "What is the price of this bag?",
+      "example2": "The price of rice went up this year."
+    },
+    {
+      "en": "money",
+      "id": "uang",
+      "example": "I do not have enough money.",
+      "example2": "He saved money for a new bicycle."
+    },
+    {
+      "en": "pay",
+      "id": "membayar",
+      "example": "You can pay at the counter.",
+      "example2": "Please pay the driver when you arrive."
+    },
+    {
+      "en": "sell",
+      "id": "menjual",
+      "example": "They sell spices near the river.",
+      "example2": "The farmer will sell his corn at noon."
+    },
+    {
+      "en": "expensive",
+      "id": "mahal",
+      "example": "That bag is too expensive for me.",
+      "example2": "That watch is too expensive for me."
+    },
+    {
+      "en": "bag",
+      "id": "tas",
+      "example": "This bag is strong and light.",
+      "example2": "She carries a heavy bag to school."
+    }
   ]
 }

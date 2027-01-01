@@ -9,6 +9,7 @@ import { runQuiz, hasVocab } from './quiz.js';
 import { saveProgress } from './progress.js';
 import { createBuildMenu } from '../ui/build-menu.js';
 import { createCityHud } from '../ui/city-hud.js';
+import { createLearningReport } from '../ui/learning-report.js';
 
 const DEFS = cityData.buildings;
 const UI_EVERY_MS = 250;
@@ -28,6 +29,7 @@ export function createCity({ scene, camera, renderer, app, progress }) {
   const buildings = createBuildings(scene, grid, DEFS, progress.buildings);
   const economy = createEconomy(progress, DEFS);
   const hud = createCityHud({ app });
+  createLearningReport({ app, progress });
   let selected = null; // definisi bangunan yang dipilih di menu
   let openEntry = null; // bangunan yang infonya sedang terbuka
   let lastUi = 0;

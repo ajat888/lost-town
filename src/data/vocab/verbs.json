@@ -1,25 +1,125 @@
 {
   "id": "verbs",
   "words": [
-    { "en": "go", "id": "pergi", "example": "I go to school every day." },
-    { "en": "come", "id": "datang", "example": "Please come to my house." },
-    { "en": "eat", "id": "makan", "example": "We eat rice for dinner." },
-    { "en": "drink", "id": "minum", "example": "She drinks water after running." },
-    { "en": "read", "id": "membaca", "example": "He reads a book at night." },
-    { "en": "write", "id": "menulis", "example": "I write a letter to my friend." },
-    { "en": "speak", "id": "berbicara", "example": "Can you speak English?" },
-    { "en": "listen", "id": "mendengarkan", "example": "Please listen to the teacher." },
-    { "en": "see", "id": "melihat", "example": "I can see the mountain from here." },
-    { "en": "know", "id": "tahu", "example": "I know the answer." },
-    { "en": "want", "id": "ingin", "example": "I want a new bag." },
-    { "en": "like", "id": "suka", "example": "I like this song." },
-    { "en": "open", "id": "membuka", "example": "Open the box, please." },
-    { "en": "close", "id": "menutup", "example": "Close the gate at night." },
-    { "en": "work", "id": "bekerja", "example": "My father works at the hospital." },
-    { "en": "play", "id": "bermain", "example": "The children play in the park." },
-    { "en": "sleep", "id": "tidur", "example": "Babies sleep a lot." },
-    { "en": "run", "id": "berlari", "example": "He runs every morning." },
-    { "en": "walk", "id": "berjalan", "example": "We walk to the market." },
-    { "en": "cook", "id": "memasak", "example": "My mother cooks soup on Sunday." }
+    {
+      "en": "go",
+      "id": "pergi",
+      "example": "I go to school every day.",
+      "example2": "Let us go to the library now."
+    },
+    {
+      "en": "come",
+      "id": "datang",
+      "example": "Please come to my house.",
+      "example2": "Why did you not come to the party?"
+    },
+    {
+      "en": "eat",
+      "id": "makan",
+      "example": "We eat rice for dinner.",
+      "example2": "They eat fish on Fridays."
+    },
+    {
+      "en": "drink",
+      "id": "minum",
+      "example": "She drinks water after running.",
+      "example2": "Remember to drink water during the day."
+    },
+    {
+      "en": "read",
+      "id": "membaca",
+      "example": "He reads a book at night.",
+      "example2": "I read the newspaper every morning."
+    },
+    {
+      "en": "write",
+      "id": "menulis",
+      "example": "I write a letter to my friend.",
+      "example2": "Please write your name on the paper."
+    },
+    {
+      "en": "speak",
+      "id": "berbicara",
+      "example": "Can you speak English?",
+      "example2": "My uncle can speak three languages."
+    },
+    {
+      "en": "listen",
+      "id": "mendengarkan",
+      "example": "Please listen to the teacher.",
+      "example2": "Children listen carefully to stories."
+    },
+    {
+      "en": "see",
+      "id": "melihat",
+      "example": "I can see the mountain from here.",
+      "example2": "We can see the ocean from the hill."
+    },
+    {
+      "en": "know",
+      "id": "tahu",
+      "example": "I know the answer.",
+      "example2": "Do you know where the station is?"
+    },
+    {
+      "en": "want",
+      "id": "ingin",
+      "example": "I want a new bag.",
+      "example2": "I want a long holiday this year."
+    },
+    {
+      "en": "like",
+      "id": "suka",
+      "example": "I like this song.",
+      "example2": "I like to draw flowers in my notebook."
+    },
+    {
+      "en": "open",
+      "id": "membuka",
+      "example": "Open the box, please.",
+      "example2": "Please open the window for fresh air."
+    },
+    {
+      "en": "close",
+      "id": "menutup",
+      "example": "Close the gate at night.",
+      "example2": "Please close the lid of the pot."
+    },
+    {
+      "en": "work",
+      "id": "bekerja",
+      "example": "My father works at the hospital.",
+      "example2": "We work together on the project."
+    },
+    {
+      "en": "play",
+      "id": "bermain",
+      "example": "The children play in the park.",
+      "example2": "After school we play football in the field."
+    },
+    {
+      "en": "sleep",
+      "id": "tidur",
+      "example": "Babies sleep a lot.",
+      "example2": "Cats sleep during the day."
+    },
+    {
+      "en": "run",
+      "id": "berlari",
+      "example": "He runs every morning.",
+      "example2": "The dog likes to run in the park."
+    },
+    {
+      "en": "walk",
+      "id": "berjalan",
+      "example": "We walk to the market.",
+      "example2": "Let us walk along the river."
+    },
+    {
+      "en": "cook",
+      "id": "memasak",
+      "example": "My mother cooks soup on Sunday.",
+      "example2": "I cook rice for dinner every night."
+    }
   ]
 }
