@@ -56,3 +56,12 @@ export function speedUp(entry, ms, now = Date.now()) {
   entry.doneAt -= cut;
   return cut;
 }
+
+// Biaya naik setiap kali bangunan jenis sama dibangun lagi. Mencegah koin menumpuk tak terbatas.
+// Usulan: Rumah 50, 58, 66, 76, ... Belum diuji dengan pemain.
+export const COST_GROWTH = 1.15;
+
+export function effectiveCost(def, list) {
+  const n = list.filter((b) => b.type === def.id).length;
+  return Math.round(def.cost * Math.pow(COST_GROWTH, n));
+}

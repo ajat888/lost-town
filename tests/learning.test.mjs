@@ -27,10 +27,10 @@ test('kalimat kedua tidak sama dengan kalimat contoh pertama', () => {
   for (const w of ALL) assert.notEqual(w.example2, w.example, `${w.en} sama dengan example`);
 });
 
-test('soal ganjil (indeks 1) adalah transfer, lainnya ingat', () => {
+test('soal 0 ingat, 1 transfer, 2 susun kata', () => {
   assert.equal(questionType(0), 'recall');
   assert.equal(questionType(1), 'transfer');
-  assert.equal(questionType(2), 'recall');
+  assert.equal(questionType(2), 'susun');
 });
 
 test('blankSentence mengganti kata dengan ___ dan menolak jika tidak pas', () => {

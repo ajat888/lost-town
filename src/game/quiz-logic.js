@@ -49,9 +49,11 @@ export function shuffle(arr, rng = Math.random) {
   return a;
 }
 
-// Jenis soal ke-i: ingat (id -> en) untuk genap, transfer (kalimat baru, kata dikosongkan) untuk ganjil (PRD §5.8-C).
+// Jenis soal ke-i: 0 ingat (isian id -> en), 1 transfer (kalimat baru, kata dikosongkan), 2 susun kata.
 export function questionType(index) {
-  return index % 2 === 1 ? 'transfer' : 'recall';
+  if (index === 1) return 'transfer';
+  if (index === 2) return 'susun';
+  return 'recall';
 }
 
 // Kosongkan kata target di kalimat. Mengembalikan null jika kata tidak muncul tepat sekali.
@@ -69,4 +71,32 @@ export function pickQuizWords(vocab, problemSet = new Set(), rng = Math.random, 
   const problem = shuffle(vocab.filter((w) => problemSet.has(w.en)), rng);
   const rest = shuffle(vocab.filter((w) => !problemSet.has(w.en)), rng);
   return [...problem, ...rest].slice(0, Math.min(count, vocab.length));
+}
+
+// Susun kata: pecah kata jadi huruf (kata tunggal) atau kata (frasa), lalu acak urutannya.
+export function tokenize(en) {
+  return en.includes(' ') ? en.split(' ') : [...en];
+}
+
+export function joinTokens(tokens, en) {
+  return en.includes(' ') ? tokens.join(' ') : tokens.join('');
+}
+
+// Acak token. Diusahakan agar urutannya berbeda dari yang benar.
+export function scrambleTokens(tokens, rng = Math.random) {
+  if (tokens.length < 2) return tokens.slice();
+  const key = tokens.join('\u0001');
+  for (let i = 0; i < 12; i++) {
+    const s = shuffle(tokens, rng);
+    if (s.join('\u0001') !== key) return s;
+  }
+  return tokens.slice();
+}
+
+// Campur topik (PRD §5.5 interleaving): soal terakhir diganti kata dari topik lain yang sudah terbuka.
+export function mixTopic(words, others, rng = Math.random) {
+  if (!others.length || !words.length) return words;
+  const pick = shuffle(others, rng)[0];
+  if (words.some((w) => w.en === pick.en)) return words;
+  return [...words.slice(0, -1), pick];
 }

@@ -135,3 +135,29 @@ body.lite #vignette { display: none; }
   mask-image: linear-gradient(to right, #000 85%, transparent);
   padding-right: var(--sp-4);
 }
+
+/* Susun kata */
+.quiz__susun { display: grid; gap: var(--sp-2); }
+.quiz__chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.quiz__chip {
+  font: 700 var(--fs-md)/1 var(--f-display);
+  color: var(--c-white);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  clip-path: var(--clip-chip);
+  padding: var(--sp-2) var(--sp-3);
+  min-width: 36px;
+  cursor: pointer;
+}
+.quiz__chip:disabled { opacity: 0.35; cursor: default; }
+.quiz__ans { min-height: 1.4em; font: 600 var(--fs-md)/1.2 var(--f-body); color: var(--c-cyan); }
+.quiz__reset {
+  justify-self: start;
+  font: 600 var(--fs-sm)/1 var(--f-body);
+  color: var(--c-muted);
+  background: none;
+  border: 0;
+  padding: var(--sp-1) 0;
+  cursor: pointer;
+}
+.quiz__reset:disabled { opacity: 0.4; }

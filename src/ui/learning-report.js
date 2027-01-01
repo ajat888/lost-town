@@ -4,6 +4,7 @@ import market from '../data/vocab/market.json';
 import daily from '../data/vocab/daily.json';
 import verbs from '../data/vocab/verbs.json';
 import { summarize } from '../game/learning-log.js';
+import { retentionA, progressB, sessionsE, activityF } from '../game/metrics.js';
 
 const MIN_SAMPLE = 50; // PRD §7 langkah 7: cek metrik setelah ±50 jawaban uji
 const ID_OF = new Map(
@@ -49,14 +50,29 @@ export function createLearningReport({ app, progress }) {
       overlay.style.display = 'none';
     });
 
+    const now = Date.now();
+    const a = retentionA(progress.log);
+    const b = progressB(progress.log, now);
+    const e = sessionsE(progress.log);
+    const f = activityF(progress.log);
+    const sesi = e.last == null ? '-' : pct(e.last);
+    const tren = e.trendOk == null ? 'belum cukup sesi' : e.trendOk ? 'tidak turun' : 'turun';
+    const aTxt = (x, n) => (x == null ? `- (n=${n})` : `${pct(x)} (n=${n})`);
+
     panel.replaceChildren(
-      el('div', 'quiz__title', 'Laporan belajar (7 hari)'),
-      row('Jawaban', `${s.answers}`, s.answers < MIN_SAMPLE ? `Belum cukup untuk dibaca (target ±${MIN_SAMPLE}).` : null),
-      row('Akurasi', pct(s.accuracy)),
+      el('div', 'quiz__title', 'Laporan belajar'),
+      row('Jawaban 7 hari', `${s.answers}`, s.answers < MIN_SAMPLE ? `Belum cukup untuk dibaca (target ±${MIN_SAMPLE}).` : null),
+      row('Akurasi 7 hari', pct(s.accuracy)),
       row('Active recall', pct(s.activeRecall), 'Target ≥ 50% dari jawaban.'),
       row('Selisih ingat vs transfer', gapPts, 'Target ≤ 15 poin.'),
+      row('A. Retensi hari 1', aTxt(a.d1, a.n1), 'Target ≥ 70%.'),
+      row('A. Retensi hari 3', aTxt(a.d3, a.n3)),
+      row('A. Retensi hari 7', aTxt(a.d7, a.n7), 'Target ≥ 60%.'),
+      row('B. Kata dikuasai ≤ 14 hari', b.share == null ? `- (${b.eligible} kata dinilai)` : pct(b.share), 'Target ≥ 60%.'),
+      row('E. Akurasi sesi terakhir', sesi, `Tren 5 sesi: ${tren}. Target: tidak turun.`),
+      row('F. Hari aktif', f ? `${f.activeDays} hari` : '-', f ? `Kembali hari ke-1: ${f.d1 ? 'ya' : 'tidak'}` : null),
       row('Kata perlu latihan', words, 'Salah ≥ 3 kali dalam 7 hari.'),
-      el('div', 'report__note', 'Belum dihitung: retensi D1/D7 (A), kemajuan 2 minggu (B), akurasi per sesi (E).'),
+      el('div', 'report__note', 'Angka ini baru bermakna dengan ±50 jawaban dari beberapa pengguna.'),
       close,
     );
   }

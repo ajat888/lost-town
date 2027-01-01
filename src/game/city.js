@@ -4,7 +4,7 @@ import cityData from '../data/buildings.json';
 import { createGrid } from './grid.js';
 import { createBuildings } from './buildings.js';
 import { createEconomy } from './economy.js';
-import { canStartQuiz, findDef, isUnlocked, remainingMs } from './build-state.js';
+import { canStartQuiz, effectiveCost, findDef, isUnlocked, remainingMs } from './build-state.js';
 import { runQuiz, hasVocab } from './quiz.js';
 import { saveProgress } from './progress.js';
 import { createBuildMenu } from '../ui/build-menu.js';
@@ -142,9 +142,10 @@ export function createCity({ scene, camera, renderer, app, progress }) {
     }
 
     const def = selected;
+    const cost = effectiveCost(def, progress.buildings);
     let reason = null;
     if (!isUnlocked(def, progress.buildings)) reason = 'Bangunan ini belum terbuka';
-    else if (!economy.canAfford(def.cost)) reason = `Koin kurang: butuh ${def.cost}`;
+    else if (!economy.canAfford(cost)) reason = `Koin kurang: butuh ${cost}`;
     else if (!grid.logic.isFree(t.c, t.r)) reason = 'Tile ini sudah terisi';
     grid.showHighlight(t, !reason);
     dirty = true;
@@ -159,7 +160,7 @@ export function createCity({ scene, camera, renderer, app, progress }) {
       return;
     }
 
-    economy.spend(def.cost);
+    economy.spend(cost);
     buildings.place(def.id, t, Date.now());
     saveProgress(progress);
     hud.showToast(`${def.name} mulai dibangun`);

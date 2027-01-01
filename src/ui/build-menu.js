@@ -1,5 +1,5 @@
 // Menu bangun (DOM): daftar bangunan, biaya, dan status terkunci. Memilih tipe untuk ditaruh di grid.
-import { isUnlocked } from '../game/build-state.js';
+import { effectiveCost, isUnlocked } from '../game/build-state.js';
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -44,13 +44,14 @@ export function createBuildMenu({ app, defs, progress, economy, onSelect }) {
       const unlocked = isUnlocked(def, progress.buildings);
       btn.disabled = !unlocked;
       btn.dataset.selected = String(selectedId === def.id);
-      btn.dataset.afford = String(economy.canAfford(def.cost));
+      const cost = effectiveCost(def, progress.buildings);
+      btn.dataset.afford = String(economy.canAfford(cost));
       const costEl = btn.querySelector('.build-item__cost');
       if (!unlocked) {
         const req = defs.find((d) => d.id === def.requires);
         costEl.textContent = `Terkunci: bangun ${req ? req.name : ''} dulu`;
       } else {
-        costEl.textContent = `${def.cost} koin`;
+        costEl.textContent = `${cost} koin`;
       }
     }
   }
