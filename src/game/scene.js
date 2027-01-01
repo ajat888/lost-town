@@ -14,7 +14,8 @@ const PATHS = [
   [0, 0, -5, 4],
 ];
 
-export function createScene(canvas, appEl) {
+// decor: false di mode kota. Rumah & lapak dekorasi terlihat seperti bangunan pemain, jadi disembunyikan.
+export function createScene(canvas, appEl, { decor = true } = {}) {
   let canvasEl = typeof canvas === 'string' ? document.getElementById(canvas) : canvas;
   if (!canvasEl) {
     canvasEl = document.createElement('canvas');
@@ -49,8 +50,10 @@ export function createScene(canvas, appEl) {
   addSky(scene);
   addBackdrop(scene);
   buildGround(scene);
-  addTownProps(scene);
-  addMarketStalls(scene);
+  if (decor) {
+    addTownProps(scene);
+    addMarketStalls(scene);
+  }
 
   const clock = new THREE.Clock();
   function start() {

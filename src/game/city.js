@@ -20,6 +20,18 @@ function fmt(ms) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+// Baris info sesuai efek bangunan. Bangunan tanpa produksi tidak menulis "Produksi: 0".
+function effectLines(def) {
+  const lines = [def.fungsi];
+  const p = def.production || {};
+  if (p.coinsPerMinute > 0) lines.push(`Produksi: ${p.coinsPerMinute} koin/menit`);
+  if (p.population > 0) lines.push(`Populasi: +${p.population}`);
+  if (def.effect && def.effect.quizSpeedMultiplier) {
+    lines.push(`Kuis lebih cepat ×${def.effect.quizSpeedMultiplier.toString().replace('.', ',')}`);
+  }
+  return lines;
+}
+
 export function createCity({ scene, camera, renderer, app, progress }) {
   // Kamera top-down miring untuk mode kota (PRD §5.2)
   camera.position.set(0, 16, 13);
@@ -63,7 +75,7 @@ export function createCity({ scene, camera, renderer, app, progress }) {
     const def = findDef(DEFS, openEntry.type);
     if (!def) return;
     if (openEntry.done) {
-      hud.showInfo(def.name, [def.fungsi, `Produksi: ${def.production.coinsPerMinute} koin/menit`], null);
+      hud.showInfo(def.name, [...effectLines(def), 'Sudah selesai dibangun.'], null);
       return;
     }
     const canQuiz = hasVocab(def.topic) && canStartQuiz(openEntry, now);

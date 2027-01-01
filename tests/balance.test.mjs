@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 
 import { findDef, isUnlocked, placeBuilding, tickBuildings, speedUp } from '../src/game/build-state.js';
 import { createEconomy } from '../src/game/economy.js';
-import { quizBoost, secondsPerCorrect } from '../src/game/quiz-logic.js';
+import { capCut, quizBoost, secondsPerCorrect } from '../src/game/quiz-logic.js';
 import { STARTER_COINS } from '../src/game/progress.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,7 +37,7 @@ function simulate({ withQuiz, startCoins = STARTER_COINS, stepMs = 5000, maxMin 
       const e = placeBuilding(p.buildings, def, { c: col++, r: 0 }, now);
       if (withQuiz) {
         const boost = quizBoost(p.buildings, DEFS);
-        speedUp(e, 3 * secondsPerCorrect(def, boost) * 1000, now);
+        speedUp(e, capCut(3 * secondsPerCorrect(def, boost) * 1000, def.buildSeconds), now);
       }
       at[def.id] = { min: +((now - T0) / MIN).toFixed(1), coinsLeft: Math.floor(p.coins) };
       next++;

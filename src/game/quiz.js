@@ -10,6 +10,7 @@ import { canStartQuiz, findDef, speedUp } from './build-state.js';
 import {
   QUESTIONS,
   blankSentence,
+  capCut,
   checkAnswer,
   isGuess,
   pickQuizWords,
@@ -91,7 +92,7 @@ export function runQuiz(ctx, entry) {
 
     function finish() {
       const boost = quizBoost(progress.buildings, defs);
-      const cutMs = gained * boost * 1000;
+      const cutMs = capCut(gained * boost * 1000, def.buildSeconds);
       speedUp(entry, cutMs);
       addXp(progress, correctCount * 10);
       saveProgress(progress);

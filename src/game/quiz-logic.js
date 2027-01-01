@@ -32,6 +32,13 @@ export function secondsPerCorrect(def, boost = 1) {
   return def.quizSecondsPerCorrect * boost;
 }
 
+// Kuis tidak boleh menghabiskan seluruh waktu bangun: maksimal setengahnya (usulan).
+export const MAX_CUT_RATIO = 0.5;
+
+export function capCut(cutMs, buildSeconds) {
+  return Math.min(cutMs, buildSeconds * 1000 * MAX_CUT_RATIO);
+}
+
 // Fisher-Yates dengan rng yang bisa diganti (untuk tes).
 export function shuffle(arr, rng = Math.random) {
   const a = arr.slice();

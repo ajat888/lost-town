@@ -16,7 +16,7 @@ import {
   recordAnswer, activeRecallShare, problemWords, LOG_LIMIT,
 } from '../src/game/learning-log.js';
 import {
-  pickQuizWords, quizBoost, secondsPerCorrect, isGuess, checkAnswer,
+  pickQuizWords, quizBoost, secondsPerCorrect, isGuess, checkAnswer, capCut,
 } from '../src/game/quiz-logic.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -225,4 +225,13 @@ test('loop penuh: rumah selesai -> pasar terbuka -> kuis -> koin', () => {
 test('checkAnswer mengabaikan huruf besar dan spasi berlebih', () => {
   assert.equal(checkAnswer('  Apple ', 'apple'), true);
   assert.equal(checkAnswer('apples', 'apple'), false);
+});
+
+test('kuis tidak menghabiskan seluruh waktu bangun: maksimal setengah', () => {
+  // Rumah 30 dtk, 3 jawaban x 15 dtk = 45 dtk -> dibatasi 15 dtk
+  assert.equal(capCut(45000, rumah.buildSeconds), 15000);
+  // Pasar 60 dtk, 3 x 20 dtk = 60 dtk -> dibatasi 30 dtk
+  assert.equal(capCut(60000, pasar.buildSeconds), 30000);
+  // Di bawah batas: tidak diubah
+  assert.equal(capCut(5000, sekolah.buildSeconds), 5000);
 });

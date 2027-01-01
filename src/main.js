@@ -16,7 +16,7 @@ function boot() {
   }
 
   const progress = loadProgress();
-  const { scene, camera, renderer, start } = createScene(canvasEl, app);
+  const { scene, camera, renderer, start } = createScene(canvasEl, app, { decor: false });
   const city = createCity({ scene, camera, renderer, app, progress });
   const params = new URLSearchParams(window.location.search);
   const perf = params.get('perf') === '1' ? createPerfOverlay({ app, renderer }) : null;
