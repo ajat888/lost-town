@@ -1,0 +1,25 @@
+{
+  "id": "verbs",
+  "words": [
+    { "en": "go", "id": "pergi", "example": "I go to school every day." },
+    { "en": "come", "id": "datang", "example": "Please come to my house." },
+    { "en": "eat", "id": "makan", "example": "We eat rice for dinner." },
+    { "en": "drink", "id": "minum", "example": "She drinks water after running." },
+    { "en": "read", "id": "membaca", "example": "He reads a book at night." },
+    { "en": "write", "id": "menulis", "example": "I write a letter to my friend." },
+    { "en": "speak", "id": "berbicara", "example": "Can you speak English?" },
+    { "en": "listen", "id": "mendengarkan", "example": "Please listen to the teacher." },
+    { "en": "see", "id": "melihat", "example": "I can see the mountain from here." },
+    { "en": "know", "id": "tahu", "example": "I know the answer." },
+    { "en": "want", "id": "ingin", "example": "I want a new bag." },
+    { "en": "like", "id": "suka", "example": "I like this song." },
+    { "en": "open", "id": "membuka", "example": "Open the box, please." },
+    { "en": "close", "id": "menutup", "example": "Close the gate at night." },
+    { "en": "work", "id": "bekerja", "example": "My father works at the hospital." },
+    { "en": "play", "id": "bermain", "example": "The children play in the park." },
+    { "en": "sleep", "id": "tidur", "example": "Babies sleep a lot." },
+    { "en": "run", "id": "berlari", "example": "He runs every morning." },
+    { "en": "walk", "id": "berjalan", "example": "We walk to the market." },
+    { "en": "cook", "id": "memasak", "example": "My mother cooks soup on Sunday." }
+  ]
+}

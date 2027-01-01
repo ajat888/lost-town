@@ -1,6 +1,8 @@
 // Kuis percepatan (DOM, isian / active recall): 3 soal dari kosakata topik bangunan.
 // Jawaban benar (bukan tebakan) memangkas sisa timer. Kuis sekali per siklus konstruksi.
 import market from '../data/vocab/market.json';
+import daily from '../data/vocab/daily.json';
+import verbs from '../data/vocab/verbs.json';
 import { addToQueue } from './spaced-rep.js';
 import { addXp, saveProgress } from './progress.js';
 import { recordAnswer, problemWords } from './learning-log.js';
@@ -14,8 +16,8 @@ import {
   secondsPerCorrect,
 } from './quiz-logic.js';
 
-// Topik yang sudah punya file kosakata. Topik lain (daily, verbs) belum ada dan kuisnya dilewati.
-const VOCAB = { market: market.words };
+// Topik bangunan -> kosakata. Semua topik di buildings.json sudah punya file.
+const VOCAB = { market: market.words, daily: daily.words, verbs: verbs.words };
 
 export function hasVocab(topic) {
   return Array.isArray(VOCAB[topic]) && VOCAB[topic].length > 0;

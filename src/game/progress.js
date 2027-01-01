@@ -14,6 +14,7 @@ const DEFAULTS = {
   flags: {},   // kunci cerita bebas, mis. flags.sumurSeen = true
   // Kota (PRD §5.7)
   coins: 0,
+  starterGranted: false, // modal awal sudah diberikan (sekali saja, termasuk pemain lama tanpa bangunan)
   population: 0,
   buildings: [],   // entri bangunan, lihat build-state.js
   lastTickAt: null, // waktu terakhir ekonomi dihitung (untuk hasil saat game ditutup)
@@ -21,14 +22,24 @@ const DEFAULTS = {
   wordStats: {},    // ringkasan per kata
 };
 
+// Usulan: koin awal agar Rumah (50) bisa dibangun tanpa menunggu pemasukan, yang belum ada.
+export const STARTER_COINS = 100;
+
 // structuredClone: tiap pemanggilan dapat array/objek baru, tidak berbagi dengan DEFAULTS.
 export function loadProgress() {
+  let p;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-    return structuredClone({ ...DEFAULTS, ...raw });
+    p = structuredClone({ ...DEFAULTS, ...raw });
   } catch {
-    return structuredClone(DEFAULTS);
+    p = structuredClone(DEFAULTS);
   }
+  // Pemain baru, atau pemain lama yang belum punya bangunan dan kehabisan koin: beri modal awal sekali.
+  if (!p.starterGranted && (!p.buildings || p.buildings.length === 0)) {
+    p.coins = Math.max(p.coins || 0, STARTER_COINS);
+    p.starterGranted = true;
+  }
+  return p;
 }
 
 export function saveProgress(progress) {

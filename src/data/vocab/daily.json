@@ -1,0 +1,25 @@
+{
+  "id": "daily",
+  "words": [
+    { "en": "hello", "id": "halo", "example": "Hello, how are you today?" },
+    { "en": "goodbye", "id": "selamat tinggal", "example": "Goodbye, see you tomorrow." },
+    { "en": "thank you", "id": "terima kasih", "example": "Thank you for the help." },
+    { "en": "please", "id": "tolong", "example": "Please sit down." },
+    { "en": "sorry", "id": "maaf", "example": "Sorry, I am late." },
+    { "en": "excuse me", "id": "permisi", "example": "Excuse me, where is the station?" },
+    { "en": "yes", "id": "ya", "example": "Yes, I would like some tea." },
+    { "en": "no", "id": "tidak", "example": "No, thank you." },
+    { "en": "good morning", "id": "selamat pagi", "example": "Good morning, Mom." },
+    { "en": "good night", "id": "selamat malam", "example": "Good night, sleep well." },
+    { "en": "how are you", "id": "apa kabar", "example": "Hi Ani, how are you?" },
+    { "en": "welcome", "id": "selamat datang", "example": "Welcome to my home." },
+    { "en": "home", "id": "rumah", "example": "I am going home now." },
+    { "en": "door", "id": "pintu", "example": "Please close the door." },
+    { "en": "window", "id": "jendela", "example": "The window is open." },
+    { "en": "today", "id": "hari ini", "example": "It is hot today." },
+    { "en": "tomorrow", "id": "besok", "example": "We will meet tomorrow." },
+    { "en": "morning", "id": "pagi", "example": "I drink coffee in the morning." },
+    { "en": "night", "id": "malam", "example": "The night is very quiet." },
+    { "en": "help", "id": "bantu", "example": "Can you help me, please?" }
+  ]
+}
