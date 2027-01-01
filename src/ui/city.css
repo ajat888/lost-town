@@ -110,3 +110,7 @@
   z-index: 12;
   pointer-events: none;
 }
+
+/* Mode ringan ?lite=1: lapisan layar penuh dimatikan (grain SVG feTurbulence dan vignette) */
+body.lite #grain,
+body.lite #vignette { display: none; }

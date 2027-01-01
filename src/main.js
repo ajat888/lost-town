@@ -18,9 +18,11 @@ function boot() {
   const progress = loadProgress();
   const { scene, camera, renderer, start } = createScene(canvasEl, app);
   const city = createCity({ scene, camera, renderer, app, progress });
-  const perf = new URLSearchParams(window.location.search).get('perf') === '1'
-    ? createPerfOverlay({ app, renderer })
-    : null;
+  const params = new URLSearchParams(window.location.search);
+  const perf = params.get('perf') === '1' ? createPerfOverlay({ app, renderer }) : null;
+  // ?lite=1: matikan lapisan CSS layar penuh dan jalankan logika 4 kali per detik (uji A/B di HP).
+  const lite = params.get('lite') === '1';
+  if (lite) document.body.classList.add('lite');
 
   window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -30,18 +32,29 @@ function boot() {
   });
   window.addEventListener('pagehide', () => saveProgress(progress));
 
-  // Loop tetap jalan (ringan: hanya logika & HUD), tetapi scene 3D hanya digambar saat berubah.
-  function tick(now) {
-    city.update(Date.now());
+  // Scene 3D hanya digambar saat berubah (penanda dirty dari city).
+  function draw(now) {
     if (city.consumeDirty()) {
       renderer.render(scene, camera);
       perf?.rendered();
     }
     perf?.loop(now);
-    requestAnimationFrame(tick);
+    requestAnimationFrame(draw);
   }
+
   start();
-  requestAnimationFrame(tick);
+  requestAnimationFrame(draw);
+  if (lite) {
+    // Logika (timer, koin, HUD) cukup 4 kali per detik, tidak setiap frame.
+    setInterval(() => city.update(Date.now()), 250);
+  } else {
+    // Default: logika ikut rAF seperti sebelumnya.
+    const logic = () => {
+      city.update(Date.now());
+      requestAnimationFrame(logic);
+    };
+    requestAnimationFrame(logic);
+  }
 }
 
 boot();
