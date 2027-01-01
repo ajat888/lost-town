@@ -269,7 +269,9 @@ turunkan tier atau kurangi detail. Jangan melanggar budget.
 - [ ] Metrik A, B, C, E belum dihitung (A & B butuh jadwal review harian; C butuh kalimat contoh kedua; E butuh akurasi per sesi)
 - [ ] Topik "daily" (Rumah) dan "verbs" (Sekolah) belum punya file kosakata; kuis keduanya dilewati
 - [ ] Kamera kota belum bisa geser & zoom (hanya tap). Prop dekorasi lama masih ada di grid
-- [x] Vertical slice: grid + 3 bangunan + timer + 1 kuis — kode selesai; uji logika lulus; BELUM diuji di HP
+- [x] Vertical slice: grid + 3 bangunan + timer + 1 kuis — kode selesai; uji logika lulus; sudah dicoba di HP (render dan FPS ok)
+- [x] Kosakata Rumah (daily.json) dan Sekolah (verbs.json), 20 kata per topik; modal awal 100 koin; keseimbangan v2 (usulan)
+- [ ] Catatan serah-terima dan daftar prioritas: lihat docs/HANDOFF.md (sumber utama untuk melanjutkan)
 - [ ] Visual tier + budget §6.2 — TODO (fase 2, setelah vertical slice)
 - [ ] Model bangunan GLB + tekstur PBR (§6.1) — TODO (fase 2, butuh aset)
 - [ ] Karakter GLB ber-rig + animasi (§6.1) — TODO (fase 2, butuh aset)

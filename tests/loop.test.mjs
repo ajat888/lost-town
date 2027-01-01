@@ -106,7 +106,7 @@ test('Sekolah yang selesai memperbesar pemangkasan kuis', () => {
   const s = placeBuilding(list, sekolah, { c: 0, r: 0 }, T0);
   s.done = true;
   assert.equal(quizBoost(list, DEFS), 1.25);
-  assert.equal(secondsPerCorrect(pasar, quizBoost(list, DEFS)), 10);
+  assert.equal(secondsPerCorrect(pasar, quizBoost(list, DEFS)), pasar.quizSecondsPerCorrect * 1.25);
 });
 
 test('grid: occupy menolak tile terisi, dan koordinat dunia bolak-balik', () => {

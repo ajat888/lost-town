@@ -1,5 +1,5 @@
 {
-  "_catatan": "Angka biaya & waktu adalah usulan awal (PRD §5.3). Belum diseimbangkan; ubah di sini.",
+  "_catatan": "Angka biaya, waktu, dan kuis adalah usulan v2 (setelah simulasi tests/balance.test.mjs). Belum diuji playtest nyata.",
   "buildings": [
     {
       "id": "rumah",
@@ -8,9 +8,12 @@
       "topic": "daily",
       "cost": 50,
       "buildSeconds": 30,
-      "quizSecondsPerCorrect": 5,
+      "quizSecondsPerCorrect": 15,
       "requires": null,
-      "production": { "coinsPerMinute": 2, "population": 2 },
+      "production": {
+        "coinsPerMinute": 6,
+        "population": 2
+      },
       "color": "#C98B5E"
     },
     {
@@ -20,9 +23,12 @@
       "topic": "market",
       "cost": 100,
       "buildSeconds": 60,
-      "quizSecondsPerCorrect": 8,
+      "quizSecondsPerCorrect": 20,
       "requires": "rumah",
-      "production": { "coinsPerMinute": 10, "population": 0 },
+      "production": {
+        "coinsPerMinute": 10,
+        "population": 0
+      },
       "color": "#E0A84F"
     },
     {
@@ -32,10 +38,15 @@
       "topic": "verbs",
       "cost": 150,
       "buildSeconds": 90,
-      "quizSecondsPerCorrect": 10,
+      "quizSecondsPerCorrect": 25,
       "requires": "pasar",
-      "production": { "coinsPerMinute": 0, "population": 0 },
-      "effect": { "quizSpeedMultiplier": 1.25 },
+      "production": {
+        "coinsPerMinute": 0,
+        "population": 0
+      },
+      "effect": {
+        "quizSpeedMultiplier": 1.25
+      },
       "color": "#6FA8C9"
     }
   ]
