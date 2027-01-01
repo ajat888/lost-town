@@ -12,14 +12,22 @@ const DEFAULTS = {
   reviewQueue: [],
   visited: [], // id lokasi yang sudah dikunjungi
   flags: {},   // kunci cerita bebas, mis. flags.sumurSeen = true
+  // Kota (PRD §5.7)
+  coins: 0,
+  population: 0,
+  buildings: [],   // entri bangunan, lihat build-state.js
+  lastTickAt: null, // waktu terakhir ekonomi dihitung (untuk hasil saat game ditutup)
+  log: [],          // log jawaban, lihat learning-log.js
+  wordStats: {},    // ringkasan per kata
 };
 
+// structuredClone: tiap pemanggilan dapat array/objek baru, tidak berbagi dengan DEFAULTS.
 export function loadProgress() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-    return { ...DEFAULTS, ...raw };
+    return structuredClone({ ...DEFAULTS, ...raw });
   } catch {
-    return { ...DEFAULTS };
+    return structuredClone(DEFAULTS);
   }
 }
 

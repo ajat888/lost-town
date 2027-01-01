@@ -1,0 +1,42 @@
+{
+  "_catatan": "Angka biaya & waktu adalah usulan awal (PRD §5.3). Belum diseimbangkan; ubah di sini.",
+  "buildings": [
+    {
+      "id": "rumah",
+      "name": "Rumah",
+      "fungsi": "Populasi, pajak kecil",
+      "topic": "daily",
+      "cost": 50,
+      "buildSeconds": 30,
+      "quizSecondsPerCorrect": 5,
+      "requires": null,
+      "production": { "coinsPerMinute": 2, "population": 2 },
+      "color": "#C98B5E"
+    },
+    {
+      "id": "pasar",
+      "name": "Pasar",
+      "fungsi": "Koin per menit",
+      "topic": "market",
+      "cost": 100,
+      "buildSeconds": 60,
+      "quizSecondsPerCorrect": 8,
+      "requires": "rumah",
+      "production": { "coinsPerMinute": 10, "population": 0 },
+      "color": "#E0A84F"
+    },
+    {
+      "id": "sekolah",
+      "name": "Sekolah",
+      "fungsi": "Mempercepat semua kuis (+XP)",
+      "topic": "verbs",
+      "cost": 150,
+      "buildSeconds": 90,
+      "quizSecondsPerCorrect": 10,
+      "requires": "pasar",
+      "production": { "coinsPerMinute": 0, "population": 0 },
+      "effect": { "quizSpeedMultiplier": 1.25 },
+      "color": "#6FA8C9"
+    }
+  ]
+}
