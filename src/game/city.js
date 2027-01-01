@@ -32,6 +32,9 @@ export function createCity({ scene, camera, renderer, app, progress }) {
   let openEntry = null; // bangunan yang infonya sedang terbuka
   let lastUi = 0;
   let lastSave = Date.now();
+  // Render hanya saat scene berubah (PRD §6.2: hemat GPU & baterai). Mulai dengan true agar frame pertama digambar.
+  let dirty = true;
+  let highlightTimer = null;
 
   const menu = createBuildMenu({
     app,
@@ -41,6 +44,7 @@ export function createCity({ scene, camera, renderer, app, progress }) {
     onSelect: (def) => {
       selected = def;
       if (!def) grid.showHighlight(null);
+      dirty = true;
     },
   });
 
@@ -94,6 +98,7 @@ export function createCity({ scene, camera, renderer, app, progress }) {
   }
 
   function onTap(clientX, clientY) {
+    dirty = true;
     const rect = renderer.domElement.getBoundingClientRect();
     const ndc = {
       x: ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -128,8 +133,15 @@ export function createCity({ scene, camera, renderer, app, progress }) {
     else if (!economy.canAfford(def.cost)) reason = `Koin kurang: butuh ${def.cost}`;
     else if (!grid.logic.isFree(t.c, t.r)) reason = 'Tile ini sudah terisi';
     grid.showHighlight(t, !reason);
+    dirty = true;
     if (reason) {
       hud.showToast(reason);
+      // Highlight merah hilang sendiri setelah sebentar, tidak menempel di layar.
+      clearTimeout(highlightTimer);
+      highlightTimer = setTimeout(() => {
+        grid.showHighlight(null);
+        dirty = true;
+      }, 1200);
       return;
     }
 
@@ -161,6 +173,7 @@ export function createCity({ scene, camera, renderer, app, progress }) {
     economy.tick(now);
 
     if (finished.length) {
+      dirty = true; // mesh kerangka berganti bangunan utuh
       const names = finished.map((b) => findDef(DEFS, b.type).name).join(', ');
       hud.showToast(`${names} selesai`);
       menu.refresh();
@@ -182,5 +195,16 @@ export function createCity({ scene, camera, renderer, app, progress }) {
     }
   }
 
-  return { update, grid, economy };
+  // Dipanggil main.js: apakah scene perlu digambar ulang. Setelah dibaca, penanda di-reset.
+  function consumeDirty() {
+    const d = dirty;
+    dirty = false;
+    return d;
+  }
+
+  function markDirty() {
+    dirty = true;
+  }
+
+  return { update, consumeDirty, markDirty, grid, economy };
 }
